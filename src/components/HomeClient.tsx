@@ -53,8 +53,8 @@ export default function HomeClient({
         (priceFilter === "under500" && p.sellingPrice < 500) ||
         (priceFilter === "500to2000" && p.sellingPrice >= 500 && p.sellingPrice <= 2000) ||
         (priceFilter === "above2000" && p.sellingPrice > 2000);
-      const rating = p.avgRating > 0 ? p.avgRating : 4.5;
-      const matchesRating = rating >= minRating;
+      const hasReviews = p.reviewCount > 0 && p.avgRating > 0;
+      const matchesRating = minRating === 0 || (hasReviews && p.avgRating >= minRating);
 
       return matchesCategory && matchesSearch && matchesPrice && matchesRating;
     });
@@ -66,7 +66,11 @@ export default function HomeClient({
       return [...list].sort((a, b) => b.sellingPrice - a.sellingPrice);
     }
     if (sortBy === "rating-desc") {
-      return [...list].sort((a, b) => b.avgRating - a.avgRating);
+      return [...list].sort((a, b) => {
+        const ra = a.reviewCount > 0 ? a.avgRating : 0;
+        const rb = b.reviewCount > 0 ? b.avgRating : 0;
+        return rb - ra;
+      });
     }
     return list;
   }, [products, searchQuery, selectedCategory, priceFilter, minRating, sortBy]);
@@ -252,6 +256,7 @@ export default function HomeClient({
               const discountPct = Math.round(
                 ((product.mrp - product.sellingPrice) / product.mrp) * 100
               );
+              const hasReviews = product.reviewCount > 0 && product.avgRating > 0;
               return (
                 <Link
                   key={product.id}
@@ -279,11 +284,19 @@ export default function HomeClient({
                       {product.title}
                     </h3>
                     <div className="flex items-center gap-1.5 mt-1.5">
-                      <span className="inline-flex items-center gap-0.5 bg-green-700 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
-                        {product.avgRating > 0 ? product.avgRating.toFixed(1) : "4.5"}{" "}
-                        <Star className="w-2.5 h-2.5 fill-white" />
-                      </span>
-                      <span className="text-xs text-gray-400">({product.reviewCount})</span>
+                      {hasReviews ? (
+                        <>
+                          <span className="inline-flex items-center gap-0.5 bg-green-700 text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
+                            {product.avgRating.toFixed(1)}{" "}
+                            <Star className="w-2.5 h-2.5 fill-white" />
+                          </span>
+                          <span className="text-xs text-gray-400">({product.reviewCount})</span>
+                        </>
+                      ) : (
+                        <span className="inline-flex items-center bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-semibold px-2 py-0.5 rounded">
+                          New
+                        </span>
+                      )}
                     </div>
                     <div className="flex items-baseline gap-2 mt-2">
                       <span className="text-base font-bold text-gray-900">

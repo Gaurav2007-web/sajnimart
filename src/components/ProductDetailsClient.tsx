@@ -82,6 +82,7 @@ export default function ProductDetailsClient({ product }: { product: ProductData
 
   const displayPrice = activeVariant?.price ?? product.sellingPrice;
   const discountPct = Math.round(((product.mrp - displayPrice) / product.mrp) * 100);
+  const hasReviews = product.reviewCount > 0 && product.avgRating > 0;
 
   const handleAddToCart = () => {
     const cartItemId = `${product.id}-${selectedSize || "default"}-${selectedColor || "default"}`;
@@ -198,13 +199,21 @@ export default function ProductDetailsClient({ product }: { product: ProductData
 
             {/* Rating Badge */}
             <div className="flex items-center gap-3 mt-2">
-              <span className="inline-flex items-center gap-1 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded">
-                {product.avgRating > 0 ? product.avgRating.toFixed(1) : "4.5"}{" "}
-                <Star className="w-3 h-3 fill-white" />
-              </span>
-              <span className="text-sm text-gray-500">
-                {product.reviewCount} Ratings & Reviews
-              </span>
+              {hasReviews ? (
+                <>
+                  <span className="inline-flex items-center gap-1 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded">
+                    {product.avgRating.toFixed(1)}{" "}
+                    <Star className="w-3 h-3 fill-white" />
+                  </span>
+                  <span className="text-sm text-gray-500">
+                    {product.reviewCount} Ratings & Reviews
+                  </span>
+                </>
+              ) : (
+                <span className="inline-flex items-center bg-pink-50 text-pink-700 border border-pink-200 text-xs font-semibold px-2.5 py-0.5 rounded">
+                  New
+                </span>
+              )}
             </div>
           </div>
 
