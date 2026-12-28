@@ -91,7 +91,7 @@ export default function HomeClient({
             }}
             className="text-2xl font-extrabold text-pink-600 tracking-tight flex-shrink-0"
           >
-            Sajni<span className="text-gray-900">Mart</span>
+            Kly<span className="text-gray-900">ra</span>
           </Link>
 
           <div className="flex-1 max-w-xl flex items-center bg-gray-100 rounded-lg px-3 py-2 border border-transparent focus-within:border-pink-500">

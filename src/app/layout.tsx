@@ -4,8 +4,8 @@ import { CartProvider } from "@/components/CartContext";
 import { WishlistProvider } from "@/components/WishlistContext";
 
 export const metadata: Metadata = {
-  title: "SajniMart — Fashion, Beauty & Footwear",
-  description: "Shop Ethnic Wear, Western Wear, Jewellery, Skincare & Footwear at SajniMart",
+  title: "Klyra — Fashion, Beauty, Jewellery & Footwear Online Store",
+  description: "Shop Ethnic Wear, Western Wear, Jewellery, Skincare & Footwear at Klyra",
 };
 
 export default function RootLayout({
