@@ -16,10 +16,14 @@ export async function POST(req: Request) {
       .update(body)
       .digest("hex");
 
-    const isValid = crypto.timingSafeEqual(
-      Buffer.from(expectedSignature),
-      Buffer.from(razorpay_signature)
-    );
+    const expectedBuf = Buffer.from(expectedSignature, "utf8");
+    const receivedBuf = Buffer.from(String(razorpay_signature), "utf8");
+
+    if (expectedBuf.length !== receivedBuf.length) {
+      return NextResponse.json({ error: "Invalid payment signature." }, { status: 400 });
+    }
+
+    const isValid = crypto.timingSafeEqual(expectedBuf, receivedBuf);
 
     if (!isValid) {
       return NextResponse.json({ error: "Invalid payment signature." }, { status: 400 });

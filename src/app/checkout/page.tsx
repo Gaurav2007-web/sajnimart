@@ -37,7 +37,7 @@ export default function CheckoutPage() {
 
   const handleApplyCoupon = () => {
     const code = couponInput.trim().toUpperCase();
-    if (code === "SAJNI10") {
+    if ((code === "SAJNI10" || code === "KLYRA10")) {
       const disc = Math.round(totalPrice * 0.1);
       setAppliedCoupon({ code, discount: disc });
       setCouponMsg(`SAJNI10 applied! Extra ₹${disc} off.`);
@@ -47,7 +47,7 @@ export default function CheckoutPage() {
       setCouponMsg(`WELCOME100 applied! Extra ₹${disc} off.`);
     } else {
       setAppliedCoupon(null);
-      setCouponMsg("Invalid coupon. Try SAJNI10 or WELCOME100.");
+      setCouponMsg("Invalid coupon. Try KLYRA10, SAJNI10 or WELCOME100.");
     }
   };
 
@@ -83,7 +83,7 @@ export default function CheckoutPage() {
       const rzpRes = await fetch("/api/razorpay/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: finalPayable }),
+        body: JSON.stringify({ items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })), couponCode: appliedCoupon?.code || "" }),
       });
       const rzpData = await rzpRes.json();
 
@@ -99,7 +99,7 @@ export default function CheckoutPage() {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: rzpData.amount,
         currency: rzpData.currency,
-        name: "SajniMart",
+        name: "Klyra",
         description: "Order Payment",
         order_id: rzpData.orderId,
         prefill: {
@@ -146,7 +146,7 @@ export default function CheckoutPage() {
           <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-gray-900">Order Confirmed!</h1>
           <p className="text-sm text-gray-600 mt-2">
-            Thank you for shopping with <span className="font-semibold text-pink-600">SajniMart</span>.
+            Thank you for shopping with <span className="font-semibold text-pink-600">Klyra</span>.
           </p>
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 mt-5">
             <p className="text-xs text-gray-500">Order Number</p>
@@ -266,7 +266,7 @@ export default function CheckoutPage() {
                   <input
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Try SAJNI10 or WELCOME100"
+                    placeholder="Try KLYRA10, SAJNI10 or WELCOME100"
                     className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-sm uppercase outline-none focus:border-pink-600"
                   />
                   <button
