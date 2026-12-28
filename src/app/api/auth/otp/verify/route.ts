@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { otpStore } from "@/lib/otp-store";
+import { otpStore, OTP_MAX_ATTEMPTS } from "@/lib/otp-store";
 import { SESSION_COOKIE, createSessionToken, hashPassword } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -18,14 +18,36 @@ export async function POST(req: Request) {
 
     const record = otpStore.get(clean);
     if (!record || record.expiresAt < Date.now()) {
+      otpStore.delete(clean);
       return NextResponse.json(
         { error: "OTP expired or not requested. Please resend OTP." },
         { status: 400 }
       );
     }
 
+    if (record.attempts >= OTP_MAX_ATTEMPTS) {
+      otpStore.delete(clean);
+      return NextResponse.json(
+        { error: "Too many invalid attempts. Please request a new OTP." },
+        { status: 429 }
+      );
+    }
+
     if (record.otp !== enteredOtp) {
-      return NextResponse.json({ error: "Invalid OTP. Please try again." }, { status: 401 });
+      record.attempts += 1;
+      const remaining = OTP_MAX_ATTEMPTS - record.attempts;
+      if (remaining <= 0) {
+        otpStore.delete(clean);
+        return NextResponse.json(
+          { error: "Too many invalid attempts. Please request a new OTP." },
+          { status: 429 }
+        );
+      }
+      otpStore.set(clean, record);
+      return NextResponse.json(
+        { error: `Invalid OTP. ${remaining} attempt(s) left.` },
+        { status: 401 }
+      );
     }
 
     otpStore.delete(clean);
