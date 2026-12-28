@@ -13,6 +13,9 @@ import {
   RotateCcw,
   Truck,
   CheckCircle2,
+  Ruler,
+  X,
+  MessageCircle,
 } from "lucide-react";
 
 type Variant = {
@@ -44,12 +47,20 @@ type ProductData = {
   variants: Variant[];
 };
 
+const SIZE_CHART = [
+  { size: "S", bust: "36 in", waist: "30 in", hip: "38 in", length: "44 in" },
+  { size: "M", bust: "38 in", waist: "32 in", hip: "40 in", length: "45 in" },
+  { size: "L", bust: "40 in", waist: "34 in", hip: "42 in", length: "46 in" },
+  { size: "XL", bust: "42 in", waist: "36 in", hip: "44 in", length: "46 in" },
+  { size: "XXL", bust: "44 in", waist: "38 in", hip: "46 in", length: "47 in" },
+];
+
 export default function ProductDetailsClient({ product }: { product: ProductData }) {
   const router = useRouter();
   const { addToCart } = useCart();
 
   const [selectedImage, setSelectedImage] = useState(
-    product.images[0] || "https://via.placeholder.com/600x750?text=SajniMart"
+    product.images[0] || "https://via.placeholder.com/600x750?text=Klyra"
   );
   const [selectedSize, setSelectedSize] = useState<string | null>(
     product.variants.find((v) => v.size)?.size || null
@@ -61,6 +72,7 @@ export default function ProductDetailsClient({ product }: { product: ProductData
   const [deliveryMsg, setDeliveryMsg] = useState<string | null>(null);
   const [wishlisted, setWishlisted] = useState(false);
   const [added, setAdded] = useState(false);
+  const [showSizeChart, setShowSizeChart] = useState(false);
 
   const uniqueSizes = Array.from(
     new Set(product.variants.map((v) => v.size).filter(Boolean))
@@ -83,6 +95,12 @@ export default function ProductDetailsClient({ product }: { product: ProductData
   const displayPrice = activeVariant?.price ?? product.sellingPrice;
   const discountPct = Math.round(((product.mrp - displayPrice) / product.mrp) * 100);
   const hasReviews = product.reviewCount > 0 && product.avgRating > 0;
+
+  const waUrl = `https://wa.me/917738353426?text=${encodeURIComponent(
+    `Hi Klyra, I have a question about "${product.title}" (₹${displayPrice})${
+      selectedSize ? `, Size: ${selectedSize}` : ""
+    }${selectedColor ? `, Color: ${selectedColor}` : ""}.`
+  )}`;
 
   const handleAddToCart = () => {
     const cartItemId = `${product.id}-${selectedSize || "default"}-${selectedColor || "default"}`;
@@ -185,6 +203,17 @@ export default function ProductDetailsClient({ product }: { product: ProductData
               BUY NOW
             </button>
           </div>
+
+          {/* WhatsApp Inquiry Button */}
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 w-full flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold py-2.5 rounded-md text-sm transition"
+          >
+            <MessageCircle className="w-4 h-4" />
+            Ask on WhatsApp (+91 7738353426)
+          </a>
         </div>
 
         {/* RIGHT COLUMN: Product Details */}
@@ -250,12 +279,22 @@ export default function ProductDetailsClient({ product }: { product: ProductData
             </div>
           )}
 
-          {/* Size Variants */}
+          {/* Size Variants + Size Chart Button */}
           {uniqueSizes.length > 0 && (
             <div>
-              <p className="text-sm font-semibold text-gray-700 mb-2">
-                Select Size / Variant
-              </p>
+              <div className="flex items-center justify-between mb-2 max-w-md">
+                <p className="text-sm font-semibold text-gray-700">
+                  Select Size / Variant
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowSizeChart(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-pink-600 hover:underline"
+                >
+                  <Ruler className="w-3.5 h-3.5" />
+                  Size Chart
+                </button>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {uniqueSizes.map((size) => (
                   <button
@@ -308,11 +347,11 @@ export default function ProductDetailsClient({ product }: { product: ProductData
           <div className="grid grid-cols-3 gap-3 border-y border-gray-200 py-4 text-center text-xs text-gray-700">
             <div className="flex flex-col items-center gap-1">
               <RotateCcw className="w-5 h-5 text-pink-600" />
-              <span>{product.returnDays} Days Easy Return</span>
+              <span>5-Day Replacement</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <ShieldCheck className="w-5 h-5 text-pink-600" />
-              <span>100% Original</span>
+              <span>Quality Checked</span>
             </div>
             <div className="flex flex-col items-center gap-1">
               <Truck className="w-5 h-5 text-pink-600" />
@@ -358,6 +397,52 @@ export default function ProductDetailsClient({ product }: { product: ProductData
           )}
         </div>
       </div>
+
+      {/* Size Chart Modal */}
+      {showSizeChart && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b pb-3 mb-4">
+              <h3 className="text-base font-bold text-gray-900 flex items-center gap-2">
+                <Ruler className="w-4 h-4 text-pink-600" />
+                Klyra Standard Size Chart
+              </h3>
+              <button
+                onClick={() => setShowSizeChart(false)}
+                className="text-gray-400 hover:text-gray-700"
+                aria-label="Close size chart"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <table className="w-full text-sm text-left border border-gray-200 rounded-lg overflow-hidden">
+              <thead className="bg-pink-50 text-pink-900 text-xs uppercase">
+                <tr>
+                  <th className="px-3 py-2">Size</th>
+                  <th className="px-3 py-2">Bust</th>
+                  <th className="px-3 py-2">Waist</th>
+                  <th className="px-3 py-2">Hip</th>
+                  <th className="px-3 py-2">Length</th>
+                </tr>
+              </thead>
+              <tbody>
+                {SIZE_CHART.map((row) => (
+                  <tr key={row.size} className="border-t">
+                    <td className="px-3 py-2 font-bold text-gray-900">{row.size}</td>
+                    <td className="px-3 py-2 text-gray-700">{row.bust}</td>
+                    <td className="px-3 py-2 text-gray-700">{row.waist}</td>
+                    <td className="px-3 py-2 text-gray-700">{row.hip}</td>
+                    <td className="px-3 py-2 text-gray-700">{row.length}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="text-[11px] text-gray-500 mt-3">
+              Note: Measurements are approximate. If you are between sizes, we recommend sizing up for a comfortable fit.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
