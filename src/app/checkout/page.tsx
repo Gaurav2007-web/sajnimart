@@ -40,7 +40,7 @@ export default function CheckoutPage() {
     if ((code === "SAJNI10" || code === "KLYRA10")) {
       const disc = Math.round(totalPrice * 0.1);
       setAppliedCoupon({ code, discount: disc });
-      setCouponMsg(`SAJNI10 applied! Extra ₹${disc} off.`);
+      setCouponMsg(`${code} applied! Extra ₹${disc} off.`);
     } else if (code === "WELCOME100") {
       const disc = Math.min(100, totalPrice);
       setAppliedCoupon({ code, discount: disc });

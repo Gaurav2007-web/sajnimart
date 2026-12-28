@@ -109,7 +109,7 @@ export default function UnifiedLoginPage() {
             {tab === "otp" ? <Smartphone className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">SajniMart Login</h1>
+            <h1 className="text-xl font-bold text-gray-900">Klyra Login</h1>
             <p className="text-xs text-gray-500">
               {tab === "otp" ? "Instant OTP Login & Sign Up" : "Admin & Delivery Staff Portal"}
             </p>

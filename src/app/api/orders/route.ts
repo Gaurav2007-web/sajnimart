@@ -65,17 +65,27 @@ export async function POST(req: Request) {
     const totalAmount = Math.max(0, subtotal - discount);
 
     const email = `${customer.phone}@klyra.local`;
-    const user = await prisma.user.upsert({
-      where: { email },
-      update: { name: customer.fullName },
-      create: {
-        name: customer.fullName,
-        email,
-        phone: customer.phone,
-        password: "guest-order-no-login",
-        role: "CUSTOMER",
+    let user = await prisma.user.findFirst({
+      where: {
+        OR: [{ phone: customer.phone }, { email }],
       },
     });
+    if (user) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { name: customer.fullName },
+      });
+    } else {
+      user = await prisma.user.create({
+        data: {
+          name: customer.fullName,
+          email,
+          phone: customer.phone,
+          password: "guest-order-no-login",
+          role: "CUSTOMER",
+        },
+      });
+    }
 
     const address = await prisma.address.create({
       data: {
@@ -147,6 +157,6 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     console.error("Order API error:", error);
-    return NextResponse.json({ error: "Failed to place order." }, { status: 500 });
+    const msg = error instanceof Error ? error.message : "Failed to place order."; return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
