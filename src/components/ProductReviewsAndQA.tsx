@@ -6,7 +6,7 @@ import { Star, MessageSquare, Send } from "lucide-react";
 type ReviewItem = {
   id: string;
   rating: number;
-  title: string;
+  title: string | null;
   comment: string;
   isVerified: boolean;
   user: { name: string };
