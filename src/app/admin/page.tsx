@@ -219,7 +219,7 @@ export default function AdminPage() {
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <h1 className="text-2xl font-bold text-gray-900">
-              SajniMart <span className="text-pink-600">Admin</span>
+              Klyra <span className="text-pink-600">Admin</span>
             </h1>
           </div>
           <div className="flex items-center gap-3">

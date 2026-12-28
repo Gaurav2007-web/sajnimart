@@ -2,9 +2,17 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "sajnimart_admin_session";
+const ADMIN_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function getSecret() {
-  return process.env.ADMIN_SECRET || "sajnimart-fallback-secret-change-in-env";
+  const secret = process.env.ADMIN_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ADMIN_SECRET environment variable is not set.");
+    }
+    return "dev-only-admin-secret-change-me";
+  }
+  return secret;
 }
 
 export function createAdminToken(email: string) {
@@ -23,14 +31,25 @@ export function verifyAdminToken(token: string | undefined | null): boolean {
     const parts = decoded.split(":");
     if (parts.length !== 3) return false;
     const [email, ts, sig] = parts;
+
+    const timestamp = Number(ts);
+    if (!Number.isFinite(timestamp) || Date.now() - timestamp > ADMIN_TOKEN_TTL_MS) {
+      return false;
+    }
+
+    const expectedEmail = process.env.ADMIN_EMAIL || "admin@sajnimart.com";
+    if (email !== expectedEmail) return false;
+
     const expectedSig = crypto
       .createHmac("sha256", getSecret())
       .update(`${email}:${ts}`)
       .digest("hex");
-    return (
-      email === (process.env.ADMIN_EMAIL || "admin@sajnimart.com") &&
-      crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))
-    );
+
+    const sigBuf = Buffer.from(sig, "utf8");
+    const expectedBuf = Buffer.from(expectedSig, "utf8");
+    if (sigBuf.length !== expectedBuf.length) return false;
+
+    return crypto.timingSafeEqual(sigBuf, expectedBuf);
   } catch {
     return false;
   }
