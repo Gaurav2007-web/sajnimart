@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     }
 
     // Fetch real prices from DB (never trust client-side price)
-    const productIds = [...new Set(items.map((i: { productId: string }) => String(i.productId)))];
+    const productIds: string[] = Array.from(new Set(items.map((i: { productId: string }) => String(i.productId))));
     const dbProducts = await prisma.product.findMany({
       where: { id: { in: productIds } },
       select: { id: true, sellingPrice: true, title: true },
