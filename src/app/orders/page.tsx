@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Package, Search, Truck, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { ArrowLeft, Package, Search, Truck, XCircle, FileText, RotateCcw } from "lucide-react";
 
 type TrackedOrder = {
   id: string;
@@ -84,7 +84,7 @@ export default function CustomerOrdersPage() {
           <Link href="/" className="text-gray-600 hover:text-pink-600">
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <h1 className="text-2xl font-bold text-gray-900">My Orders & Tracking</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Klyra — My Orders & Tracking</h1>
         </div>
 
         {/* Search Box */}
@@ -99,7 +99,7 @@ export default function CustomerOrdersPage() {
                 required
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. 9876543210 ya SM-123456"
+                placeholder="e.g. 9876543210 ya KL-123456 / SM-123456"
                 className="bg-transparent text-sm w-full outline-none"
               />
             </div>
@@ -128,6 +128,10 @@ export default function CustomerOrdersPage() {
             {orders.map((order) => {
               const currentIdx = STEPS.indexOf(order.status);
               const isCancelled = order.status === "CANCELLED";
+              const isDelivered = order.status === "DELIVERED";
+              const waReturnUrl = `https://wa.me/917738353426?text=${encodeURIComponent(
+                `Hi Klyra, I want to request a 5-day replacement for Order #${order.orderNumber} (₹${order.totalAmount}).`
+              )}`;
 
               return (
                 <div key={order.id} className="bg-white border border-gray-200 rounded-lg p-5">
@@ -207,13 +211,36 @@ export default function CustomerOrdersPage() {
                     ))}
                   </div>
 
-                  {/* Delivery Address */}
-                  <div className="bg-gray-50 rounded-md p-3 text-xs text-gray-600 flex items-start gap-2">
-                    <Truck className="w-4 h-4 text-pink-600 mt-0.5 flex-shrink-0" />
-                    <div>
-                      <span className="font-semibold text-gray-800">Delivery Address:</span>{" "}
-                      {order.address.fullName}, {order.address.line1}, {order.address.city},{" "}
-                      {order.address.state} - {order.address.pincode}
+                  {/* Delivery Address & Actions */}
+                  <div className="bg-gray-50 rounded-md p-3 text-xs text-gray-600 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-start gap-2">
+                      <Truck className="w-4 h-4 text-pink-600 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <span className="font-semibold text-gray-800">Delivery Address:</span>{" "}
+                        {order.address.fullName}, {order.address.line1}, {order.address.city},{" "}
+                        {order.address.state} - {order.address.pincode}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/orders/invoice/${order.orderNumber}`}
+                        className="inline-flex items-center gap-1 bg-white border border-gray-300 hover:border-pink-600 text-gray-800 font-semibold px-3 py-1.5 rounded-md"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-pink-600" />
+                        Invoice
+                      </Link>
+                      {isDelivered && (
+                        <a
+                          href={waReturnUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 bg-pink-600 hover:bg-pink-700 text-white font-semibold px-3 py-1.5 rounded-md"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                          Request 5-Day Replacement
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>

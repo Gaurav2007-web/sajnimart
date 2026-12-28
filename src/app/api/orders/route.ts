@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 
 const COUPONS: Record<string, { type: "PERCENT" | "FLAT"; value: number }> = {
+  KLYRA10: { type: "PERCENT", value: 10 },
   SAJNI10: { type: "PERCENT", value: 10 },
   WELCOME100: { type: "FLAT", value: 100 },
 };
@@ -18,10 +20,36 @@ export async function POST(req: Request) {
       );
     }
 
-    const subtotal = items.reduce(
-      (sum: number, item: { price: number; quantity: number }) =>
-        sum + item.price * item.quantity,
-      0
+    // Fetch real prices from DB (never trust client-side price)
+    const productIds = [...new Set(items.map((i: { productId: string }) => String(i.productId)))];
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true, sellingPrice: true, title: true },
+    });
+
+    const productMap = new Map(dbProducts.map((p) => [p.id, p]));
+    let subtotal = 0;
+
+    const validatedItems = items.map(
+      (item: {
+        productId: string;
+        size?: string | null;
+        color?: string | null;
+        quantity: number;
+      }) => {
+        const dbProd = productMap.get(String(item.productId));
+        if (!dbProd) {
+          throw new Error("One or more products in cart are unavailable.");
+        }
+        const qty = Math.max(1, Math.min(50, Math.floor(Number(item.quantity) || 1)));
+        subtotal += dbProd.sellingPrice * qty;
+        return {
+          productId: dbProd.id,
+          variant: [item.color, item.size].filter(Boolean).join(" / ") || null,
+          quantity: qty,
+          price: dbProd.sellingPrice,
+        };
+      }
     );
 
     let discount = 0;
@@ -36,7 +64,7 @@ export async function POST(req: Request) {
 
     const totalAmount = Math.max(0, subtotal - discount);
 
-    const email = `${customer.phone}@sajnimart.local`;
+    const email = `${customer.phone}@klyra.local`;
     const user = await prisma.user.upsert({
       where: { email },
       update: { name: customer.fullName },
@@ -62,7 +90,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const orderNumber = `SM-${Date.now().toString().slice(-6)}`;
+    const orderNumber = `KL-${Date.now().toString().slice(-6)}`;
 
     const order = await prisma.order.create({
       data: {
@@ -77,23 +105,38 @@ export async function POST(req: Request) {
         paymentStatus: paymentMethod === "ONLINE" ? "PAID" : "PENDING",
         status: "ORDERED",
         items: {
-          create: items.map(
-            (item: {
-              productId: string;
-              size?: string | null;
-              color?: string | null;
-              quantity: number;
-              price: number;
-            }) => ({
-              productId: item.productId,
-              variant: [item.color, item.size].filter(Boolean).join(" / ") || null,
-              quantity: item.quantity,
-              price: item.price,
-            })
-          ),
+          create: validatedItems,
         },
       },
     });
+
+    // Optional email notification to Klyra admin
+    if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
+      try {
+        const transporter = nodemailer.createTransport({
+          service: "gmail",
+          auth: {
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASS,
+          },
+        });
+        await transporter.sendMail({
+          from: `"Klyra Orders" <${process.env.EMAIL_USER}>`,
+          to: "johnrepper624@gmail.com",
+          subject: `New Klyra Order: ${order.orderNumber} (₹${totalAmount})`,
+          html: `
+            <div style="font-family: Arial, sans-serif; padding: 16px;">
+              <h2 style="color: #db2777;">New Order Received — ${order.orderNumber}</h2>
+              <p><strong>Customer:</strong> ${customer.fullName} (${customer.phone})</p>
+              <p><strong>Address:</strong> ${customer.line1}, ${customer.city}, ${customer.state} - ${customer.pincode}</p>
+              <p><strong>Payment:</strong> ${paymentMethod || "COD"} | <strong>Total:</strong> ₹${totalAmount}</p>
+            </div>
+          `,
+        });
+      } catch (mailErr) {
+        console.error("Order email notification failed:", mailErr);
+      }
+    }
 
     return NextResponse.json({
       success: true,
