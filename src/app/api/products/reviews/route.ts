@@ -12,7 +12,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const email = `${name.toLowerCase().replace(/[^a-z0-9]/g, "") || "guest"}-${Date.now().toString().slice(-4)}@sajnimart.local`;
+    const email = `${name.toLowerCase().replace(/[^a-z0-9]/g, "") || "guest"}-${Date.now().toString().slice(-4)}@Klyra.local`;
     const user = await prisma.user.create({
       data: {
         name,

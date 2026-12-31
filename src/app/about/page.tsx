@@ -1,25 +1,18 @@
 import Link from "next/link";
 
-export default function AboutPage() {
+export default function Page() {
   return (
-    <main className="max-w-4xl mx-auto px-4 py-12 text-gray-800 space-y-6">
-      <Link href="/" className="text-sm text-pink-600 hover:underline">← Back to Klyra</Link>
-      <h1 className="text-3xl font-bold">About Klyra</h1>
-      <p className="text-gray-700 leading-relaxed">
-        <strong>Klyra</strong> ek modern Indian online store hai jahan aapko fashion, ethnic wear, beauty, jewellery aur footwear ek hi jagah par milte hain. Hamara maqsad hai ki customers ko trendy, quality-checked products affordable prices par aur bharosemand service ke saath milein.
-      </p>
-      <div className="bg-pink-50 border border-pink-100 rounded-lg p-6 space-y-2">
-        <h2 className="font-semibold text-pink-900">Why Shop With Klyra?</h2>
-        <ul className="list-disc list-inside text-sm text-gray-700 space-y-1">
-          <li>Carefully selected fashion, beauty, aur footwear collections</li>
-          <li>Easy 5-day replacement policy</li>
-          <li>Cash on Delivery (COD) aur secure online payments</li>
-          <li>Dedicated support via WhatsApp (+91 7738353426) aur Email</li>
-        </ul>
+    <main className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-3xl mx-auto bg-white border border-gray-200 rounded-xl p-6 sm:p-8 space-y-4">
+        <Link href="/" className="text-xs font-semibold text-pink-600 hover:underline">
+          ← Back to Klyra Home
+        </Link>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">About Us</h1>
+        <div className="text-sm text-gray-700 leading-relaxed space-y-3">
+          <p><strong>Klyra</strong> is an Indian online marketplace bringing together fashion, beauty, skincare, jewellery, and footwear at honest everyday prices.</p>
+<p>Every order is quality-checked before dispatch, backed by transparent pricing, Cash on Delivery (COD) availability, and a 5-day easy replacement policy.</p>
+        </div>
       </div>
-      <p className="text-sm text-gray-500">
-        Location: Majhgawn Kalan, Jalalpur, Jaunpur, Uttar Pradesh - 222146
-      </p>
     </main>
   );
 }

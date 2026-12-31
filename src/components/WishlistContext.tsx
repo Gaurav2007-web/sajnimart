@@ -27,7 +27,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("sajnimart_wishlist");
+      const saved = localStorage.getItem("Klyra_wishlist");
       if (saved) setItems(JSON.parse(saved));
     } catch {}
     setLoaded(true);
@@ -35,7 +35,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loaded) {
-      localStorage.setItem("sajnimart_wishlist", JSON.stringify(items));
+      localStorage.setItem("Klyra_wishlist", JSON.stringify(items));
     }
   }, [items, loaded]);
 

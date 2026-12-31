@@ -4,7 +4,7 @@ import { ADMIN_COOKIE_NAME, createAdminToken } from "@/lib/admin-auth";
 export async function POST(req: Request) {
   try {
     const { email, password } = await req.json();
-    const validEmail = process.env.ADMIN_EMAIL || "admin@sajnimart.com";
+    const validEmail = process.env.ADMIN_EMAIL || "admin@Klyra.com";
     const validPassword = process.env.ADMIN_PASSWORD || "Sajni@2026";
 
     if (email !== validEmail || password !== validPassword) {

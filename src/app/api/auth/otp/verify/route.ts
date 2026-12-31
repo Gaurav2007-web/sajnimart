@@ -61,7 +61,7 @@ export async function POST(req: Request) {
       user = await prisma.user.create({
         data: {
           name: (name && String(name).trim()) || (isPhone ? `User ${clean.slice(-4)}` : clean.split("@")[0]),
-          email: isPhone ? `${clean}@sajnimart.local` : clean,
+          email: isPhone ? `${clean}@Klyra.local` : clean,
           phone: isPhone ? clean : null,
           password: hashPassword(`otp-${Date.now()}`),
           role: "CUSTOMER",

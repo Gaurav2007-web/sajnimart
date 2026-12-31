@@ -1,27 +1,21 @@
 import Link from "next/link";
 
-export default function TermsPage() {
+export default function Page() {
   return (
-    <main className="max-w-4xl mx-auto px-4 py-12 text-gray-800 space-y-5">
-      <Link href="/" className="text-sm text-pink-600 hover:underline">← Back to Klyra</Link>
-      <h1 className="text-3xl font-bold">Terms & Conditions</h1>
-      <div className="space-y-4 text-sm text-gray-700 leading-relaxed">
-        <section>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">1. General</h2>
-          <p>Klyra website use karke aur order place karke aap in terms aur policies se agree karte hain.</p>
-        </section>
-        <section>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">2. Pricing & Availability</h2>
-          <p>Saari prices INR (₹) mein hain. Kisi bhi product ki availability ya price bina prior notice ke update ho sakti hai.</p>
-        </section>
-        <section>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">3. Cancellations & Replacements</h2>
-          <p>Orders dispatch hone se pehle cancel kiye ja sakte hain. Delivery ke baad 5-day replacement policy lagu hoti hai.</p>
-        </section>
-        <section>
-          <h2 className="text-base font-semibold text-gray-900 mb-1">4. Jurisdiction</h2>
-          <p>Ye website Klyra (Majhgawn Kalan, Jalalpur, Jaunpur, Uttar Pradesh - 222146) dwara operate ki jaati hai.</p>
-        </section>
+    <main className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-3xl mx-auto bg-white border border-gray-200 rounded-xl p-6 sm:p-8 space-y-4">
+        <Link href="/" className="text-xs font-semibold text-pink-600 hover:underline">
+          ← Back to Klyra Home
+        </Link>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Terms & Conditions</h1>
+        <div className="text-sm text-gray-700 leading-relaxed space-y-3">
+          <ul class="list-disc pl-5 space-y-1">
+  <li>All prices on Klyra are listed in INR (₹) and may change without prior notice.</li>
+  <li>Orders are confirmed subject to product availability and valid pincode/address details.</li>
+  <li>Coupons created by Klyra Admin apply only when active, non-expired, and meeting minimum order value.</li>
+  <li>Any misuse of COD orders or fraudulent claims may lead to order cancellation.</li>
+</ul>
+        </div>
       </div>
     </main>
   );

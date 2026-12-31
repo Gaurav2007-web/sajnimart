@@ -100,7 +100,7 @@ export default function InvoicePage() {
                 Sajni<span className="text-gray-900">Mart</span>
               </h1>
               <p className="text-xs text-gray-500 mt-1">Tax Invoice / Bill of Supply</p>
-              <p className="text-xs text-gray-500">support@sajnimart.com</p>
+              <p className="text-xs text-gray-500">support@Klyra.com</p>
             </div>
             <div className="text-right text-sm">
               <p className="font-bold text-gray-900">Invoice #{order.orderNumber}</p>
@@ -183,7 +183,7 @@ export default function InvoicePage() {
           </div>
 
           <p className="text-[11px] text-gray-400 text-center mt-8 border-t pt-4">
-            This is a computer-generated invoice for SajniMart. No signature required.
+            This is a computer-generated invoice for Klyra. No signature required.
           </p>
         </div>
       </div>

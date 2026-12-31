@@ -1,10 +1,10 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE = "sajnimart_session";
+export const SESSION_COOKIE = "Klyra_session";
 
 function getSecret() {
-  return process.env.ADMIN_SECRET || process.env.AUTH_SECRET || "sajnimart-auth-secret-2026";
+  return process.env.ADMIN_SECRET || process.env.AUTH_SECRET || "Klyra-auth-secret-2026";
 }
 
 export function hashPassword(password: string): string {

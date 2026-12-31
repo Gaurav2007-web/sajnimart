@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     }
 
     const token = createResetToken(cleanEmail);
-    const origin = req.headers.get("origin") || "https://sajnimart.vercel.app";
+    const origin = req.headers.get("origin") || "https://Klyra.vercel.app";
     const resetPath = `/reset-password?token=${encodeURIComponent(token)}`;
     const fullResetUrl = `${origin}${resetPath}`;
 

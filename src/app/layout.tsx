@@ -1,3 +1,4 @@
+import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import "./globals.css";
 import { CartProvider } from "@/components/CartContext";
@@ -17,7 +18,8 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased bg-gray-50 text-gray-900">
         <CartProvider>
-          <WishlistProvider>{children}</WishlistProvider>
+          <WishlistProvider>{children}
+        <Footer /></WishlistProvider>
         </CartProvider>
       </body>
     </html>

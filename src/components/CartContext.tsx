@@ -34,7 +34,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("sajnimart_cart");
+      const saved = localStorage.getItem("Klyra_cart");
       if (saved) setItems(JSON.parse(saved));
     } catch {}
     setLoaded(true);
@@ -42,7 +42,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (loaded) {
-      localStorage.setItem("sajnimart_cart", JSON.stringify(items));
+      localStorage.setItem("Klyra_cart", JSON.stringify(items));
     }
   }, [items, loaded]);
 

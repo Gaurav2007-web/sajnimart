@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 
-export const ADMIN_COOKIE_NAME = "sajnimart_admin_session";
+export const ADMIN_COOKIE_NAME = "Klyra_admin_session";
 const ADMIN_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function getSecret() {
@@ -37,7 +37,7 @@ export function verifyAdminToken(token: string | undefined | null): boolean {
       return false;
     }
 
-    const expectedEmail = process.env.ADMIN_EMAIL || "admin@sajnimart.com";
+    const expectedEmail = process.env.ADMIN_EMAIL || "admin@Klyra.com";
     if (email !== expectedEmail) return false;
 
     const expectedSig = crypto

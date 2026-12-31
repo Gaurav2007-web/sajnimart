@@ -5,11 +5,11 @@ import { hashPassword } from "@/lib/auth";
 export async function GET() {
   try {
     const admin = await prisma.user.upsert({
-      where: { email: "admin@sajnimart.com" },
+      where: { email: "admin@Klyra.com" },
       update: { role: "ADMIN", password: hashPassword("Sajni@2026") },
       create: {
-        name: "SajniMart Admin",
-        email: "admin@sajnimart.com",
+        name: "Klyra Admin",
+        email: "admin@Klyra.com",
         phone: "9999999999",
         password: hashPassword("Sajni@2026"),
         role: "ADMIN",
@@ -17,11 +17,11 @@ export async function GET() {
     });
 
     const delivery = await prisma.user.upsert({
-      where: { email: "delivery@sajnimart.com" },
+      where: { email: "delivery@Klyra.com" },
       update: { role: "DELIVERY", password: hashPassword("Delivery@2026") },
       create: {
         name: "Delivery Agent",
-        email: "delivery@sajnimart.com",
+        email: "delivery@Klyra.com",
         phone: "8888888888",
         password: hashPassword("Delivery@2026"),
         role: "DELIVERY",

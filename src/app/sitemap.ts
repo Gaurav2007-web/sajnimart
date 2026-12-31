@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://sajnimart.vercel.app";
+  const baseUrl = "https://Klyra.vercel.app";
 
   const staticPages = [
     "",

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = "https://sajnimart.vercel.app";
+  const baseUrl = "https://Klyra.vercel.app";
   return {
     rules: {
       userAgent: "*",
