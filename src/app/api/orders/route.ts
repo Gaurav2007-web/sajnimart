@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/user-auth";
 
 const COUPONS: Record<string, { type: "PERCENT" | "FLAT"; value: number }> = {
   KLYRA10: { type: "PERCENT", value: 10 },
@@ -65,7 +66,10 @@ export async function POST(req: Request) {
     const totalAmount = Math.max(0, subtotal - discount);
 
     const email = `${customer.phone}@klyra.local`;
-    let user = await prisma.user.findFirst({
+    const session = await getSession();
+    let user = session
+      ? await prisma.user.findUnique({ where: { id: session.userId } })
+      : await prisma.user.findFirst({
       where: { OR: [{ phone: customer.phone }, { email }] },
     });
     if (user) {

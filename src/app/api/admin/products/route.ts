@@ -134,3 +134,31 @@ export async function DELETE(req: Request) {
     );
   }
 }
+export async function PUT(req: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  try {
+    const body = await req.json();
+    const { id, title, description, mrp, sellingPrice, categoryId, brandId } = body;
+    if (!id || !title || !mrp || !sellingPrice) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+    const updated = await prisma.product.update({
+      where: { id },
+      data: {
+        title: String(title).trim(),
+        description: description ? String(description).trim() : String(title).trim(),
+        mrp: Number(mrp),
+        sellingPrice: Number(sellingPrice),
+        ...(categoryId ? { categoryId } : {}),
+        ...(brandId ? { brandId } : {}),
+      },
+      include: { brand: true, category: true, variants: true },
+    });
+    return NextResponse.json(updated);
+  } catch (error) {
+    console.error("PUT /api/admin/products error:", error);
+    return NextResponse.json({ error: "Failed to update product" }, { status: 500 });
+  }
+}
