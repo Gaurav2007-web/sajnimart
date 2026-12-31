@@ -66,9 +66,7 @@ export async function POST(req: Request) {
 
     const email = `${customer.phone}@klyra.local`;
     let user = await prisma.user.findFirst({
-      where: {
-        OR: [{ phone: customer.phone }, { email }],
-      },
+      where: { OR: [{ phone: customer.phone }, { email }] },
     });
     if (user) {
       user = await prisma.user.update({
@@ -85,6 +83,7 @@ export async function POST(req: Request) {
           role: "CUSTOMER",
         },
       });
+    }
     }
 
     const address = await prisma.address.create({

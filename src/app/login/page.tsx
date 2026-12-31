@@ -215,7 +215,7 @@ export default function UnifiedLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Staff Email (admin@sajnimart.com)"
+              placeholder="Staff Email (admin@Klyra.com)"
               className="w-full border border-gray-300 rounded-md px-3 py-2.5 outline-none focus:border-pink-600"
             />
             <input
