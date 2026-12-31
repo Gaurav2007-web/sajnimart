@@ -39,7 +39,7 @@ export default function HomeClient({
   const [sortBy, setSortBy] = useState<string>("featured");
   const [authUser, setAuthUser] = useState<{ name: string; role: string } | null>(null);
   const [saleMode, setSaleMode] = useState<"bye2026" | "newyear2027">("bye2026");
-  const [timeLeft, setTimeLeft] = useState("");
+  const [timeLeft, setTimeLeft] = useState("Tonight");
   const [copiedCode, setCopiedCode] = useState(false);
 
   useEffect(() => {
@@ -178,7 +178,7 @@ export default function HomeClient({
               <Package className="w-4 h-4" />
               <span>Orders</span>
             </Link>
-            <Link href="/cart" className="relative flex items-center gap-1.5 hover:text-pink-600">
+            <Link href="/cart" aria-label="Shopping Cart" className="relative flex items-center gap-1.5 hover:text-pink-600">
               <ShoppingBag className="w-5 h-5" />
               <span className="hidden sm:inline">Cart</span>
               {totalItems > 0 && (
@@ -217,6 +217,7 @@ export default function HomeClient({
       </div>
 
       {/* Amazon-style Quick Deal Cards */}
+      <main>
       <section className="max-w-7xl mx-auto px-4 pt-4">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button
@@ -392,7 +393,7 @@ export default function HomeClient({
                     <img
                       src={product.images[0] || "https://via.placeholder.com/400x500"}
                       alt={product.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      width={400} height={400} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     {discountPct > 0 && (
                       <span className="absolute top-2 left-2 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded">
@@ -415,7 +416,7 @@ export default function HomeClient({
                             {product.avgRating.toFixed(1)}{" "}
                             <Star className="w-2.5 h-2.5 fill-white" />
                           </span>
-                          <span className="text-xs text-gray-400">({product.reviewCount})</span>
+                          <span className="text-xs text-gray-600">({product.reviewCount})</span>
                         </>
                       ) : (
                         <span className="inline-flex items-center bg-pink-50 text-pink-700 border border-pink-200 text-[11px] font-semibold px-2 py-0.5 rounded">
@@ -427,7 +428,7 @@ export default function HomeClient({
                       <span className="text-base font-bold text-gray-900">
                         ₹{product.sellingPrice}
                       </span>
-                      <span className="text-xs text-gray-400 line-through">
+                      <span className="text-xs text-gray-600 line-through">
                         ₹{product.mrp}
                       </span>
                     </div>
@@ -438,6 +439,7 @@ export default function HomeClient({
           </div>
         )}
       </section>
+      </main>
     </div>
   );
 }
