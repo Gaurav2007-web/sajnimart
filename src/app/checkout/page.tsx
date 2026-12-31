@@ -214,7 +214,39 @@ export default function CheckoutPage() {
           </div>
         ) : (
           <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8 space-y-5">
+            
+        {savedAddresses.length > 0 && (
+          <div className="mb-4">
+            <p className="text-xs font-bold text-gray-700 mb-2">Select a Saved Address:</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {savedAddresses.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() =>
+                    setForm((prev: any) => ({
+                      ...prev,
+                      fullName: a.fullName,
+                      phone: a.phone,
+                      line1: a.line1,
+                      landmark: a.landmark || "",
+                      city: a.city,
+                      state: a.state,
+                      pincode: a.pincode,
+                    }))
+                  }
+                  className="text-left border rounded-lg p-2.5 text-xs bg-pink-50/40 hover:bg-pink-50 hover:border-pink-500 transition"
+                >
+                  <p className="font-bold text-gray-900">{a.fullName} • {a.phone}</p>
+                  <p className="text-gray-600 truncate">
+                    {a.line1}, {a.city}, {a.state} - <strong>{a.pincode}</strong>
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+<div className="lg:col-span-8 space-y-5">
               {/* Address Form */}
               <div className="bg-white border border-gray-200 rounded-lg p-5">
                 <h2 className="text-base font-bold text-gray-900 flex items-center gap-2 mb-4">
