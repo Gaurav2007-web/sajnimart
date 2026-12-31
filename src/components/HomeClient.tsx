@@ -393,7 +393,7 @@ export default function HomeClient({
                     <img
                       src={product.images[0] || "https://via.placeholder.com/400x500"}
                       alt={product.title}
-                      width={400} height={400} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      width={400} height={400} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     {discountPct > 0 && (
                       <span className="absolute top-2 left-2 bg-green-700 text-white text-xs font-bold px-2 py-0.5 rounded">
