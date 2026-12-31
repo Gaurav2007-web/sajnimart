@@ -191,6 +191,76 @@ export default function HomeClient({
         </div>
       </header>
 
+      {/* Auto-switching Festive Banner: Bye 2026 (Today) -> New Year 2027 (From 1 Jan) */}
+      <div
+        className={`text-white text-center py-2.5 px-4 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-center gap-2 ${
+          saleMode === "bye2026"
+            ? "bg-gradient-to-r from-rose-600 via-pink-600 to-amber-500"
+            : "bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600"
+        }`}
+      >
+        <span>
+          {saleMode === "bye2026"
+            ? "👋 Bye 2026! Last-Day Year-End Sale"
+            : "🎉 Happy New Year 2027! Mega Welcome Sale"}
+        </span>
+        <span className="bg-black/25 px-2 py-0.5 rounded font-mono text-[11px]">
+          {saleMode === "bye2026" ? `Ends in ${timeLeft}` : "NEW YEAR SPECIAL"}
+        </span>
+        <button
+          onClick={handleCopyCoupon}
+          className="bg-white text-gray-900 hover:bg-gray-100 px-2.5 py-0.5 rounded text-[11px] font-bold transition"
+          title="Click to copy coupon"
+        >
+          {copiedCode ? "✓ Copied!" : `Code: ${activeCoupon}`}
+        </button>
+      </div>
+
+      {/* Amazon-style Quick Deal Cards */}
+      <section className="max-w-7xl mx-auto px-4 pt-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button
+            onClick={() => { setPriceFilter("under500"); setMinRating(0); setSortBy("price-asc"); }}
+            className="text-left rounded-xl p-4 text-white bg-gradient-to-br from-emerald-600 to-teal-700 hover:opacity-95 shadow-sm transition"
+          >
+            <p className="text-[11px] uppercase tracking-wide opacity-90">Budget Buys</p>
+            <p className="text-lg font-extrabold mt-0.5">Under ₹499</p>
+            <p className="text-[11px] mt-1 opacity-90">Skincare & Daily Wear →</p>
+          </button>
+
+          <button
+            onClick={() => { setPriceFilter("500to2000"); setMinRating(0); setSortBy("featured"); }}
+            className="text-left rounded-xl p-4 text-white bg-gradient-to-br from-rose-600 to-pink-600 hover:opacity-95 shadow-sm transition"
+          >
+            <p className="text-[11px] uppercase tracking-wide opacity-90">Festive Picks</p>
+            <p className="text-lg font-extrabold mt-0.5">₹500 – ₹2000</p>
+            <p className="text-[11px] mt-1 opacity-90">Ethnic, Suits & Heels →</p>
+          </button>
+
+          <button
+            onClick={() => { setPriceFilter("all"); setMinRating(4); setSortBy("rating-desc"); }}
+            className="text-left rounded-xl p-4 text-white bg-gradient-to-br from-amber-500 to-orange-600 hover:opacity-95 shadow-sm transition"
+          >
+            <p className="text-[11px] uppercase tracking-wide opacity-90">Most Loved</p>
+            <p className="text-lg font-extrabold mt-0.5">Top Rated 4★+</p>
+            <p className="text-[11px] mt-1 opacity-90">Bestselling Picks →</p>
+          </button>
+
+          <button
+            onClick={handleCopyCoupon}
+            className="text-left rounded-xl p-4 text-white bg-gradient-to-br from-purple-600 to-indigo-700 hover:opacity-95 shadow-sm transition"
+          >
+            <p className="text-[11px] uppercase tracking-wide opacity-90">
+              {saleMode === "bye2026" ? "Bye 2026 Offer" : "New Year 2027"}
+            </p>
+            <p className="text-lg font-extrabold mt-0.5">{activeCoupon}</p>
+            <p className="text-[11px] mt-1 opacity-90">
+              {copiedCode ? "Copied to clipboard!" : "Tap to Copy Coupon →"}
+            </p>
+          </button>
+        </div>
+      </section>
+
       {/* Hero Banner */}
       <section className="bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white py-10 px-4">
         <div className="max-w-7xl mx-auto">
