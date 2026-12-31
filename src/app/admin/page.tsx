@@ -663,7 +663,7 @@ export default function AdminPage() {
               )}
             </div>
           </div>
-        ) : (
+        ) : tab === "coupons" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <form onSubmit={handleAddCoupon} className="lg:col-span-4 bg-white border rounded-lg p-5 h-fit space-y-3">
               <h2 className="font-bold text-gray-900 flex items-center gap-1.5 mb-2">
@@ -695,6 +695,34 @@ export default function AdminPage() {
                 ))
               )}
             </div>
+          </div>
+        ) : (
+          <div className="bg-white border border-gray-200 rounded-lg p-5">
+            <h2 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+              <Truck className="w-5 h-5 text-pink-600" />
+              Registered Delivery Partners ({partners.length})
+            </h2>
+            {partners.length === 0 ? (
+              <p className="text-sm text-gray-500">
+                Abhi koi delivery partner registered nahi hai.{" "}
+                <span className="font-semibold text-gray-700">/login → Sign Up → Delivery Partner Account</span> se register karein.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {partners.map((partner) => (
+                  <div key={partner.id} className="border rounded-lg p-4 bg-gray-50 flex flex-col gap-1">
+                    <p className="font-bold text-gray-900">{partner.name}</p>
+                    <p className="text-xs text-gray-600">{partner.email}</p>
+                    <p className="text-xs text-gray-700">
+                      Phone: <span className="font-semibold">{partner.phone || "Not provided"}</span>
+                    </p>
+                    <p className="text-[11px] text-gray-400">
+                      Joined: {new Date(partner.createdAt).toLocaleDateString("en-IN")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
