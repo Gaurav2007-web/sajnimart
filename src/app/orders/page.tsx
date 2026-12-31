@@ -77,6 +77,19 @@ export default function CustomerOrdersPage() {
   };
 
   useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.user) {
+          try { localStorage.removeItem("last_order_number"); } catch {}
+          window.location.href = "/login?next=/orders";
+        }
+      })
+      .catch(() => {
+        window.location.href = "/login?next=/orders";
+      });
+  }, []);
+  useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const urlOrder = params.get("order");
