@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { useCart } from "@/components/CartContext";
@@ -23,6 +23,20 @@ export default function CheckoutPage() {
     line1: "",
     landmark: "",
   });
+  const [savedAddresses, setSavedAddresses] = useState<
+    { id: string; fullName: string; phone: string; line1: string; landmark?: string | null; city: string; state: string; pincode: string }[]
+  >([]);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user?.addresses?.length) {
+          setSavedAddresses(data.user.addresses);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const [paymentMethod, setPaymentMethod] = useState<"COD" | "ONLINE">("COD");
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
