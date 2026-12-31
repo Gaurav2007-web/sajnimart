@@ -51,11 +51,20 @@ export async function POST(req: Request) {
     const code = typeof couponCode === "string" ? couponCode.trim().toUpperCase() : "";
     if (code) {
       const dbCoupon = await prisma.coupon.findUnique({ where: { code } });
-      if (dbCoupon && dbCoupon.isActive && subtotal >= (dbCoupon.minOrder || 0)) {
-        discount =
-          dbCoupon.type === "PERCENT"
-            ? Math.round((subtotal * dbCoupon.value) / 100)
-            : Math.min(dbCoupon.value, subtotal);
+      if (
+        dbCoupon &&
+        dbCoupon.isActive &&
+        new Date(dbCoupon.expiresAt) > new Date() &&
+        subtotal >= (dbCoupon.minOrder || 0)
+      ) {
+        if (dbCoupon.discountPct) {
+          discount = Math.round((subtotal * dbCoupon.discountPct) / 100);
+          if (dbCoupon.maxDiscount) {
+            discount = Math.min(discount, dbCoupon.maxDiscount);
+          }
+        } else if (dbCoupon.flatAmount) {
+          discount = Math.min(dbCoupon.flatAmount, subtotal);
+        }
       }
     }
 
