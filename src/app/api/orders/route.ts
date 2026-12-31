@@ -4,6 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/user-auth";
 
 export async function POST(req: Request) {
+  const { getSession } = await import("@/lib/auth");
+  const session = await getSession().catch(() => null);
+  if (!session?.userId) {
+    return NextResponse.json(
+      { error: "Please login to place an order." },
+      { status: 401 }
+    );
+  }
   try {
     const body = await req.json();
     const { customer, items, paymentMethod, couponCode } = body;

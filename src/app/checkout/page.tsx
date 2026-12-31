@@ -41,6 +41,18 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.user) {
+          router.replace("/login?next=/checkout");
+        }
+      })
+      .catch(() => {
+        router.replace("/login?next=/checkout");
+      });
+  }, [router]);
+  useEffect(() => {
     fetch("/api/account")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
