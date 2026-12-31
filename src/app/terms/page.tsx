@@ -9,7 +9,7 @@ export default function Page() {
         </Link>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Terms & Conditions</h1>
         <div className="text-sm text-gray-700 leading-relaxed space-y-3">
-          <ul class="list-disc pl-5 space-y-1">
+          <ul className="list-disc pl-5 space-y-1">
   <li>All prices on Klyra are listed in INR (₹) and may change without prior notice.</li>
   <li>Orders are confirmed subject to product availability and valid pincode/address details.</li>
   <li>Coupons created by Klyra Admin apply only when active, non-expired, and meeting minimum order value.</li>

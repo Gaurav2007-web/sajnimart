@@ -10,11 +10,11 @@ export default function Page() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Customer Support</h1>
         <div className="text-sm text-gray-700 leading-relaxed space-y-3">
           <p>Need quick help? Use the links below:</p>
-<ul class="list-disc pl-5 space-y-1">
-  <li><a href="/orders" class="text-pink-600 underline">Track My Order</a> — Enter your Order Number to view live status.</li>
-  <li><a href="/return-refund-policy" class="text-pink-600 underline">5-Day Replacement & Refunds</a></li>
-  <li><a href="/shipping-policy" class="text-pink-600 underline">Shipping & Delivery Timelines</a></li>
-  <li><a href="/contact" class="text-pink-600 underline">Contact Support Directly</a></li>
+<ul className="list-disc pl-5 space-y-1">
+  <li><a href="/orders" className="text-pink-600 underline">Track My Order</a> — Enter your Order Number to view live status.</li>
+  <li><a href="/return-refund-policy" className="text-pink-600 underline">5-Day Replacement & Refunds</a></li>
+  <li><a href="/shipping-policy" className="text-pink-600 underline">Shipping & Delivery Timelines</a></li>
+  <li><a href="/contact" className="text-pink-600 underline">Contact Support Directly</a></li>
 </ul>
         </div>
       </div>

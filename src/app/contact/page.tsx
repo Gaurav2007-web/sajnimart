@@ -10,10 +10,10 @@ export default function Page() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Contact Us</h1>
         <div className="text-sm text-gray-700 leading-relaxed space-y-3">
           <p>Have a question about your order, sizing, or delivery? Reach out to our team:</p>
-<ul class="list-disc pl-5 space-y-1">
+<ul className="list-disc pl-5 space-y-1">
   <li><strong>Email:</strong> gy7380319566@gmail.com</li>
   <li><strong>Support Hours:</strong> Monday to Saturday, 10:00 AM – 7:00 PM IST</li>
-  <li><strong>Order Tracking:</strong> Visit the <a href="/orders" class="text-pink-600 underline">Orders</a> page with your Order Number.</li>
+  <li><strong>Order Tracking:</strong> Visit the <a href="/orders" className="text-pink-600 underline">Orders</a> page with your Order Number.</li>
 </ul>
         </div>
       </div>

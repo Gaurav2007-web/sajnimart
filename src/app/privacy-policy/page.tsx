@@ -10,7 +10,7 @@ export default function Page() {
         <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Privacy Policy</h1>
         <div className="text-sm text-gray-700 leading-relaxed space-y-3">
           <p>At <strong>Klyra</strong>, we respect your privacy. We collect only the information required to process and deliver your orders (name, phone number, email, and delivery address).</p>
-<ul class="list-disc pl-5 space-y-1 mt-2">
+<ul className="list-disc pl-5 space-y-1 mt-2">
   <li>We do not sell your personal information to third parties.</li>
   <li>Passwords are securely hashed, and sessions use HTTP-only cookies.</li>
   <li>You can request account or data updates anytime via our Contact page.</li>
