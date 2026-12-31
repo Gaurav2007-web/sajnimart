@@ -114,7 +114,6 @@ export default function ProductDetailsClient({ product }: { product: ProductData
       image: selectedImage,
       price: displayPrice,
       mrp: product.mrp,
-                    brand: product.brand?.name || "Klyra",
       size: selectedSize,
       color: selectedColor,
     });
