@@ -13,6 +13,8 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
+  Pencil,
+  Truck,
   Upload,
 } from "lucide-react";
 
@@ -65,6 +67,7 @@ type Coupon = {
 };
 
 type Option = { id: string; name: string };
+type DeliveryPartner = { id: string; name: string; email: string; phone: string | null; createdAt: string };
 
 const STATUSES = ["ORDERED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
 
@@ -79,12 +82,14 @@ const emptyVariant = (): VariantRow => ({
 
 export default function AdminPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"orders" | "products" | "analytics" | "coupons">("orders");
+  const [tab, setTab] = useState<"orders" | "products" | "analytics" | "coupons" | "delivery">("orders");
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [categories, setCategories] = useState<Option[]>([]);
   const [brands, setBrands] = useState<Option[]>([]);
+  const [partners, setPartners] = useState<DeliveryPartner[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -155,10 +160,11 @@ export default function AdminPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [ordRes, prodRes, coupRes] = await Promise.all([
+      const [ordRes, prodRes, coupRes, dpRes] = await Promise.all([
         fetch("/api/admin/orders"),
         fetch("/api/admin/products"),
         fetch("/api/admin/coupons"),
+        fetch("/api/admin/delivery-partners"),
       ]);
       if (ordRes.status === 401) {
         router.push("/admin/login");
@@ -172,6 +178,8 @@ export default function AdminPage() {
       if (prodData.categories) setCategories(prodData.categories);
       if (prodData.brands) setBrands(prodData.brands);
       if (Array.isArray(coupData)) setCoupons(coupData);
+      const dpData = await dpRes.json();
+      if (Array.isArray(dpData)) setPartners(dpData);
     } finally {
       setLoading(false);
     }
@@ -238,6 +246,40 @@ export default function AdminPage() {
     } else {
       const data = await res.json();
       alert(data.error || "Could not add product.");
+    }
+  };
+
+  const startEditProduct = (p: Product) => {
+    setEditingId(p.id);
+    setForm({
+      title: p.title,
+      description: "",
+      mrp: String(p.mrp),
+      sellingPrice: String(p.sellingPrice),
+      imageUrls: "",
+      categoryId: "",
+      brandId: "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleUpdateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingId) return;
+    const res = await fetch("/api/admin/products", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: editingId, ...form }),
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      setProducts((prev) => prev.map((p) => (p.id === editingId ? updated : p)));
+      setEditingId(null);
+      setForm({ title: "", description: "", mrp: "", sellingPrice: "", imageUrls: "", categoryId: "", brandId: "" });
+      showToast("Product updated!");
+    } else {
+      const data = await res.json();
+      alert(data.error || "Could not update product.");
     }
   };
 
@@ -386,6 +428,15 @@ export default function AdminPage() {
             <Tag className="w-4 h-4" />
             Coupons ({coupons.length})
           </button>
+          <button
+            onClick={() => setTab("delivery")}
+            className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-semibold ${
+              tab === "delivery" ? "bg-pink-600 text-white" : "bg-white border text-gray-700"
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            Delivery ({partners.length})
+          </button>
         </div>
 
         {loading ? (
@@ -436,9 +487,9 @@ export default function AdminPage() {
           </div>
         ) : tab === "products" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form onSubmit={handleAddProduct} className="lg:col-span-5 bg-white border rounded-lg p-5 h-fit space-y-3">
+            <form onSubmit={editingId ? handleUpdateProduct : handleAddProduct} className="lg:col-span-5 bg-white border rounded-lg p-5 h-fit space-y-3">
               <h2 className="font-bold text-gray-900 flex items-center gap-1.5 mb-2">
-                <Plus className="w-4 h-4 text-pink-600" /> Add New Product & Variants
+                {editingId ? "Edit Product" : <><Plus className="w-4 h-4 text-pink-600" /> Add New Product & Variants</>}
               </h2>
               <input required placeholder="Product Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
               <div className="grid grid-cols-2 gap-2">
@@ -544,7 +595,7 @@ export default function AdminPage() {
               </div>
 
               <button type="submit" className="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2.5 rounded-md text-sm">
-                ADD PRODUCT
+                {editingId ? "SAVE CHANGES" : "ADD PRODUCT"}
               </button>
             </form>
 
@@ -562,9 +613,12 @@ export default function AdminPage() {
                       ₹{p.sellingPrice} <span className="line-through text-gray-400 font-normal">₹{p.mrp}</span>
                     </p>
                   </div>
-                  <button onClick={() => handleDeleteProduct(p.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-md">
+                  <div className="flex items-center gap-1">
+                    <button onClick={() => startEditProduct(p)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-md" title="Edit"><Pencil className="w-4 h-4" /></button>
+                    <button onClick={() => handleDeleteProduct(p.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-md">
                     <Trash2 className="w-4 h-4" />
-                  </button>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
