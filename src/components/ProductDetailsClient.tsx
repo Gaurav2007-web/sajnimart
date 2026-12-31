@@ -1,5 +1,5 @@
-import { useWishlist } from "@/components/WishlistContext";
 "use client";
+import { useWishlist } from "@/components/WishlistContext";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
