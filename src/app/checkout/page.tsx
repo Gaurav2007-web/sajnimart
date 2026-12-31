@@ -19,7 +19,8 @@ type SavedAddress = {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, clearCart } = useCart();
+  const { items, clearCart } = useCart();
+  const subtotal = items.reduce((sum, item: any) => sum + (item.sellingPrice || item.price || 0) * item.quantity, 0);
 
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [form, setForm] = useState({
