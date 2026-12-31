@@ -3,12 +3,6 @@ import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/user-auth";
 
-const COUPONS: Record<string, { type: "PERCENT" | "FLAT"; value: number }> = {
-  KLYRA10: { type: "PERCENT", value: 10 },
-  SAJNI10: { type: "PERCENT", value: 10 },
-  WELCOME100: { type: "FLAT", value: 100 },
-};
-
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -55,12 +49,14 @@ export async function POST(req: Request) {
 
     let discount = 0;
     const code = typeof couponCode === "string" ? couponCode.trim().toUpperCase() : "";
-    if (code && COUPONS[code]) {
-      const rule = COUPONS[code];
-      discount =
-        rule.type === "PERCENT"
-          ? Math.round((subtotal * rule.value) / 100)
-          : Math.min(rule.value, subtotal);
+    if (code) {
+      const dbCoupon = await prisma.coupon.findUnique({ where: { code } });
+      if (dbCoupon && dbCoupon.isActive && subtotal >= (dbCoupon.minOrder || 0)) {
+        discount =
+          dbCoupon.type === "PERCENT"
+            ? Math.round((subtotal * dbCoupon.value) / 100)
+            : Math.min(dbCoupon.value, subtotal);
+      }
     }
 
     const totalAmount = Math.max(0, subtotal - discount);
