@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
-import { ShoppingBag, Search, Star, Package, X, Heart, SlidersHorizontal } from "lucide-react";
+import { ShoppingBag, Search, Star, Package, X, Heart, SlidersHorizontal, User } from "lucide-react";
 
 type Category = {
   id: string;
@@ -37,6 +37,16 @@ export default function HomeClient({
   const [priceFilter, setPriceFilter] = useState<string>("all");
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<string>("featured");
+  const [authUser, setAuthUser] = useState<{ name: string; role: string } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.user) setAuthUser({ name: data.user.name, role: data.user.role });
+      })
+      .catch(() => {});
+  }, []);
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -115,6 +125,20 @@ export default function HomeClient({
           </div>
 
           <div className="flex items-center gap-4 text-sm font-medium text-gray-700 flex-shrink-0">
+            {authUser ? (
+              <Link
+                href={authUser.role === "DELIVERY" ? "/delivery" : authUser.role === "ADMIN" ? "/admin" : "/account"}
+                className="flex items-center gap-1.5 bg-pink-50 border border-pink-200 text-pink-700 px-2.5 py-1 rounded-full text-xs font-semibold hover:bg-pink-100"
+              >
+                <User className="w-3.5 h-3.5" />
+                <span className="max-w-[90px] truncate">{authUser.name.split(" ")[0]}</span>
+              </Link>
+            ) : (
+              <Link href="/login" className="flex items-center gap-1 hover:text-pink-600">
+                <User className="w-4 h-4" />
+                <span>Login</span>
+              </Link>
+            )}
             <Link href="/wishlist" className="hidden sm:flex items-center gap-1 hover:text-pink-600">
               <Heart className="w-4 h-4" />
               <span>Wishlist</span>
