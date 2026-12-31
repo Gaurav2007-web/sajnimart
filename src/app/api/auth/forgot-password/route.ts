@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 import { createResetToken } from "@/lib/user-auth";
 
@@ -20,19 +21,19 @@ export async function POST(req: Request) {
     const resetPath = `/reset-password?token=${encodeURIComponent(token)}`;
     const fullResetUrl = `${origin}${resetPath}`;
 
-    const resendKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.EMAIL_FROM || "Klyra <onboarding@resend.dev>";
+    const smtpUser = process.env.SMTP_USER || process.env.EMAIL_USER || process.env.GMAIL_USER;
+    const smtpPass = process.env.SMTP_PASS || process.env.EMAIL_PASS || process.env.GMAIL_APP_PASSWORD;
 
-    if (resendKey) {
-      const emailRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${resendKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: fromEmail,
-          to: [cleanEmail],
+    if (smtpUser && smtpPass) {
+      try {
+        const transporter = nodemailer.createTransport({
+          service: "gmail",
+          auth: { user: smtpUser, pass: smtpPass },
+        });
+
+        await transporter.sendMail({
+          from: `"Klyra" <${smtpUser}>`,
+          to: cleanEmail,
           subject: "Reset your Klyra Password",
           html: `
             <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #eee;border-radius:12px;">
@@ -43,18 +44,18 @@ export async function POST(req: Request) {
               <p style="font-size:12px;color:#666;">Agar ye request aapne nahi ki, toh is email ko ignore karein.</p>
             </div>
           `,
-        }),
-      });
+        });
 
-      if (emailRes.ok) {
         return NextResponse.json({
           success: true,
           message: "Password reset link aapke email inbox mein bhej diya gaya hai! (Spam folder bhi check karein.)",
         });
+      } catch (mailErr) {
+        console.error("Nodemailer send error:", mailErr);
       }
     }
 
-    // Fallback when RESEND_API_KEY is not configured yet
+    // Fallback when SMTP env vars aren't configured or send fails
     return NextResponse.json({
       success: true,
       message: "Reset link ready hai! Neeche button se password change karein.",
