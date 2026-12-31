@@ -5,7 +5,7 @@ import { getSession } from "@/lib/user-auth";
 export async function GET() {
   const session = await getSession();
   if (!session) {
-    return NextResponse.json({ error: "Not logged in" }, { status: 401 });
+    return NextResponse.json({ error: "Not logged in" }, { status: 200 });
   }
 
   const user = await prisma.user.findUnique({
