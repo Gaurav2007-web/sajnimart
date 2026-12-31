@@ -33,6 +33,15 @@ type Order = {
   }[];
 };
 
+type VariantRow = {
+  size: string;
+  color: string;
+  colorHex: string;
+  price: string;
+  stock: string;
+  imageUrl: string;
+};
+
 type Product = {
   id: string;
   title: string;
@@ -42,6 +51,7 @@ type Product = {
   images: string[];
   brand: { name: string };
   category: { name: string };
+  variants?: { id: string; size: string | null; color: string | null; stock: number }[];
 };
 
 type Coupon = {
@@ -56,6 +66,15 @@ type Coupon = {
 type Option = { id: string; name: string };
 
 const STATUSES = ["ORDERED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+
+const emptyVariant = (): VariantRow => ({
+  size: "",
+  color: "",
+  colorHex: "#db2777",
+  price: "",
+  stock: "10",
+  imageUrl: "",
+});
 
 export default function AdminPage() {
   const router = useRouter();
@@ -73,10 +92,12 @@ export default function AdminPage() {
     description: "",
     mrp: "",
     sellingPrice: "",
-    imageUrl: "",
+    imageUrls: "",
     categoryId: "",
     brandId: "",
   });
+
+  const [variants, setVariants] = useState<VariantRow[]>([]);
 
   const [couponForm, setCouponForm] = useState({
     code: "",
@@ -136,18 +157,38 @@ export default function AdminPage() {
     }
   };
 
+  const addVariantRow = () => setVariants((prev) => [...prev, emptyVariant()]);
+  const removeVariantRow = (idx: number) =>
+    setVariants((prev) => prev.filter((_, i) => i !== idx));
+  const updateVariantRow = (idx: number, field: keyof VariantRow, value: string) =>
+    setVariants((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
+    );
+
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch("/api/admin/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, variants }),
     });
     if (res.ok) {
       const created = await res.json();
       setProducts((prev) => [created, ...prev]);
-      setForm({ title: "", description: "", mrp: "", sellingPrice: "", imageUrl: "", categoryId: "", brandId: "" });
-      showToast("Product added!");
+      setForm({
+        title: "",
+        description: "",
+        mrp: "",
+        sellingPrice: "",
+        imageUrls: "",
+        categoryId: "",
+        brandId: "",
+      });
+      setVariants([]);
+      showToast("Product with variants added!");
+    } else {
+      const data = await res.json();
+      alert(data.error || "Could not add product.");
     }
   };
 
@@ -337,7 +378,7 @@ export default function AdminPage() {
                 <div className="text-xs text-gray-700 space-y-1">
                   {order.items.map((item) => (
                     <div key={item.id}>
-                      • {item.product.title} {item.variant ? `(${item.variant})` : ""} × {item.quantity} — ₹{item.price * item.quantity}
+                      - {item.product.title} {item.variant ? `(${item.variant})` : ""} × {item.quantity} — ₹{item.price * item.quantity}
                     </div>
                   ))}
                 </div>
@@ -346,37 +387,104 @@ export default function AdminPage() {
           </div>
         ) : tab === "products" ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <form onSubmit={handleAddProduct} className="lg:col-span-4 bg-white border rounded-lg p-5 h-fit space-y-3">
+            <form onSubmit={handleAddProduct} className="lg:col-span-5 bg-white border rounded-lg p-5 h-fit space-y-3">
               <h2 className="font-bold text-gray-900 flex items-center gap-1.5 mb-2">
-                <Plus className="w-4 h-4 text-pink-600" /> Add New Product
+                <Plus className="w-4 h-4 text-pink-600" /> Add New Product & Variants
               </h2>
               <input required placeholder="Product Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
               <div className="grid grid-cols-2 gap-2">
                 <input required type="number" placeholder="MRP (₹)" value={form.mrp} onChange={(e) => setForm({ ...form, mrp: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
-                <input required type="number" placeholder="Price (₹)" value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+                <input required type="number" placeholder="Selling Price (₹)" value={form.sellingPrice} onChange={(e) => setForm({ ...form, sellingPrice: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
               </div>
-              <select required value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm bg-white">
-                <option value="">Select Category</option>
-                {categories.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
-              </select>
-              <select required value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm bg-white">
-                <option value="">Select Brand</option>
-                {brands.map((b) => (<option key={b.id} value={b.id}>{b.name}</option>))}
-              </select>
-              <input placeholder="Image URL (optional)" value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
+              <div className="grid grid-cols-2 gap-2">
+                <select required value={form.categoryId} onChange={(e) => setForm({ ...form, categoryId: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm bg-white">
+                  <option value="">Select Category</option>
+                  {categories.map((c) => (<option key={c.id} value={c.id}>{c.name}</option>))}
+                </select>
+                <select required value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm bg-white">
+                  <option value="">Select Brand</option>
+                  {brands.map((b) => (<option key={b.id} value={b.id}>{b.name}</option>))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">
+                  Product Images (ek line mein 1 URL ya comma se separate karein)
+                </label>
+                <textarea
+                  rows={3}
+                  placeholder="https://...img1.jpg&#10;https://...img2.jpg"
+                  value={form.imageUrls}
+                  onChange={(e) => setForm({ ...form, imageUrls: e.target.value })}
+                  className="w-full border rounded-md px-3 py-2 text-xs"
+                />
+              </div>
+
               <textarea rows={2} placeholder="Short Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full border rounded-md px-3 py-2 text-sm" />
-              <button type="submit" className="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2.5 rounded-md text-sm">ADD PRODUCT</button>
+
+              {/* Variants Builder */}
+              <div className="border-t pt-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-gray-800">
+                    Variants (Size / Color / Price / Stock)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={addVariantRow}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-pink-600 hover:bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-md"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Variant
+                  </button>
+                </div>
+
+                {variants.map((v, idx) => (
+                  <div key={idx} className="bg-gray-50 border rounded-md p-2.5 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-gray-600">Variant #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeVariantRow(idx)}
+                        className="text-red-500 hover:text-red-700 text-xs"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input placeholder="Size (e.g. M, L, XL)" value={v.size} onChange={(e) => updateVariantRow(idx, "size", e.target.value)} className="border rounded px-2 py-1 text-xs bg-white" />
+                      <input placeholder="Color (e.g. Red)" value={v.color} onChange={(e) => updateVariantRow(idx, "color", e.target.value)} className="border rounded px-2 py-1 text-xs bg-white" />
+                      <input type="number" placeholder="Price (optional ₹)" value={v.price} onChange={(e) => updateVariantRow(idx, "price", e.target.value)} className="border rounded px-2 py-1 text-xs bg-white" />
+                      <input type="number" placeholder="Stock" value={v.stock} onChange={(e) => updateVariantRow(idx, "stock", e.target.value)} className="border rounded px-2 py-1 text-xs bg-white" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input type="color" value={v.colorHex} onChange={(e) => updateVariantRow(idx, "colorHex", e.target.value)} className="w-8 h-7 border rounded bg-white cursor-pointer" title="Color Hex" />
+                      <input placeholder="Variant Photo URL (optional)" value={v.imageUrl} onChange={(e) => updateVariantRow(idx, "imageUrl", e.target.value)} className="flex-1 border rounded px-2 py-1 text-xs bg-white" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button type="submit" className="w-full bg-pink-600 hover:bg-pink-700 text-white font-semibold py-2.5 rounded-md text-sm">
+                ADD PRODUCT
+              </button>
             </form>
-            <div className="lg:col-span-8 space-y-3">
+
+            <div className="lg:col-span-7 space-y-3">
               {products.map((p) => (
                 <div key={p.id} className="bg-white border rounded-lg p-3 flex items-center gap-4">
                   <img src={p.images[0] || "https://via.placeholder.com/100"} alt={p.title} className="w-16 h-16 object-cover rounded border" />
                   <div className="flex-1 min-w-0">
                     <Link href={`/product/${p.slug}`} className="font-semibold text-sm text-gray-900 hover:text-pink-600 truncate block">{p.title}</Link>
-                    <p className="text-xs text-gray-500">{p.brand.name} • {p.category.name}</p>
-                    <p className="text-xs font-bold text-gray-900 mt-0.5">₹{p.sellingPrice} <span className="line-through text-gray-400 font-normal">₹{p.mrp}</span></p>
+                    <p className="text-xs text-gray-500">
+                      {p.brand.name} • {p.category.name} • {p.images.length} photos
+                      {p.variants && p.variants.length > 0 ? ` • ${p.variants.length} variants` : ""}
+                    </p>
+                    <p className="text-xs font-bold text-gray-900 mt-0.5">
+                      ₹{p.sellingPrice} <span className="line-through text-gray-400 font-normal">₹{p.mrp}</span>
+                    </p>
                   </div>
-                  <button onClick={() => handleDeleteProduct(p.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-md"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => handleDeleteProduct(p.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-md">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
               ))}
             </div>

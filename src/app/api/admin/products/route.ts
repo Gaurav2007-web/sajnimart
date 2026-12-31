@@ -12,7 +12,7 @@ export async function GET() {
   try {
     const [products, categories, brands] = await Promise.all([
       prisma.product.findMany({
-        include: { brand: true, category: true },
+        include: { brand: true, category: true, variants: true },
         orderBy: { createdAt: "desc" },
       }),
       prisma.category.findMany({ orderBy: { name: "asc" } }),
@@ -25,37 +25,86 @@ export async function GET() {
   }
 }
 
+type VariantInput = {
+  size?: string;
+  color?: string;
+  colorHex?: string;
+  price?: string | number;
+  stock?: string | number;
+  imageUrl?: string;
+};
+
 export async function POST(req: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
     const body = await req.json();
-    const { title, description, mrp, sellingPrice, imageUrl, categoryId, brandId } = body;
+    const {
+      title,
+      description,
+      mrp,
+      sellingPrice,
+      imageUrl,
+      imageUrls,
+      categoryId,
+      brandId,
+      variants,
+    } = body;
 
     if (!title || !mrp || !sellingPrice || !categoryId || !brandId) {
       return NextResponse.json({ error: "Please fill all required fields" }, { status: 400 });
     }
 
+    const rawImages: string[] = Array.isArray(imageUrls)
+      ? imageUrls
+      : typeof imageUrls === "string"
+        ? imageUrls.split(/[\n,]+/)
+        : [];
+    if (imageUrl && typeof imageUrl === "string") rawImages.unshift(imageUrl);
+
+    const cleanImages = Array.from(
+      new Set(rawImages.map((u) => u.trim()).filter(Boolean))
+    );
+    const finalImages =
+      cleanImages.length > 0
+        ? cleanImages
+        : ["https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80"];
+
     const baseSlug = toSlug(title);
-    const slug = `${baseSlug}-${Date.now().toString().slice(-4)}`;
+    const stamp = Date.now().toString().slice(-5);
+    const slug = `${baseSlug}-${stamp}`;
+
+    const variantList: VariantInput[] = Array.isArray(variants) ? variants : [];
+    const validVariants = variantList
+      .filter((v) => v.size?.trim() || v.color?.trim())
+      .map((v, idx) => ({
+        sku: `KL-${stamp}-${idx + 1}-${Math.floor(Math.random() * 900 + 100)}`,
+        size: v.size?.trim() || null,
+        color: v.color?.trim() || null,
+        colorHex: v.colorHex?.trim() || "#000000",
+        price: v.price ? Number(v.price) : null,
+        stock: v.stock !== undefined && v.stock !== "" ? Number(v.stock) : 10,
+        imageUrl: v.imageUrl?.trim() || null,
+      }));
 
     const product = await prisma.product.create({
       data: {
         title,
         slug,
         description: description || title,
-        highlights: ["100% Original Product", "Fast Delivery Across India"],
-        specifications: { Brand: "Verified Seller" },
+        highlights: ["100% Original Product", "Fast Delivery Across India", "5-Day Easy Replacement"],
+        specifications: { Brand: "Klyra Verified" },
         mrp: Number(mrp),
         sellingPrice: Number(sellingPrice),
-        images: [
-          imageUrl || "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&q=80",
-        ],
+        images: finalImages,
         categoryId,
         brandId,
+        ...(validVariants.length > 0
+          ? { variants: { create: validVariants } }
+          : {}),
       },
-      include: { brand: true, category: true },
+      include: { brand: true, category: true, variants: true },
     });
 
     return NextResponse.json(product, { status: 201 });
@@ -79,6 +128,9 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE /api/admin/products error:", error);
-    return NextResponse.json({ error: "Failed to delete product (it may be linked to an order)" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to delete product (it may be linked to an order)" },
+      { status: 500 }
+    );
   }
 }
