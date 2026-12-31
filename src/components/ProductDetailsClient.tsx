@@ -114,6 +114,7 @@ export default function ProductDetailsClient({ product }: { product: ProductData
       image: selectedImage,
       price: displayPrice,
       mrp: product.mrp,
+                    brand: product.brand?.name || "Klyra",
       size: selectedSize,
       color: selectedColor,
     });
@@ -181,6 +182,7 @@ export default function ProductDetailsClient({ product }: { product: ProductData
                     image: product.images?.[0] || "",
                     price: product.sellingPrice,
                     mrp: product.mrp,
+                    brand: product.brand?.name || "Klyra",
                   })
                 }
                 className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-md"
