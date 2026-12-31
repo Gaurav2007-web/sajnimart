@@ -66,7 +66,7 @@ export default function CheckoutPage() {
     if (!res.ok) throw new Error(data.error || "Order failed");
     setOrderNumber(data.orderNumber);
       try {
-        localStorage.setItem("klyra_last_phone", customer.phone);
+        localStorage.setItem("klyra_last_phone", form.phone);
         const prev = JSON.parse(localStorage.getItem("klyra_recent_orders") || "[]");
         const updated = [data.orderNumber, ...prev.filter((id: string) => id !== data.orderNumber)].slice(0, 10);
         localStorage.setItem("klyra_recent_orders", JSON.stringify(updated));
