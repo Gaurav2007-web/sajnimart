@@ -179,7 +179,7 @@ export default function ProductDetailsClient({ product }: { product: ProductData
                     title: product.title,
                     slug: product.slug,
                     image: product.images?.[0] || "",
-                    sellingPrice: product.sellingPrice,
+                    price: product.sellingPrice,
                     mrp: product.mrp,
                   })
                 }
