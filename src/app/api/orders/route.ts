@@ -84,7 +84,6 @@ export async function POST(req: Request) {
         },
       });
     }
-    }
 
     const address = await prisma.address.create({
       data: {
