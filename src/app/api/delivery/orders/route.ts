@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/auth";
+import { getSession } from "@/lib/user-auth";
+
+const ALLOWED_STATUSES = ["ORDERED", "PACKED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"];
 
 export async function GET() {
   const session = await getSession();
@@ -8,24 +10,16 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const orders = await prisma.order.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        user: { select: { name: true, phone: true } },
-        address: true,
-        items: {
-          include: {
-            product: { select: { title: true } },
-          },
-        },
-      },
-    });
-    return NextResponse.json(orders);
-  } catch (error) {
-    console.error("GET /api/delivery/orders error:", error);
-    return NextResponse.json({ error: "Failed to load orders" }, { status: 500 });
-  }
+  const orders = await prisma.order.findMany({
+    where: { status: { not: "CANCELLED" } },
+    orderBy: { createdAt: "desc" },
+    include: {
+      user: { select: { name: true, phone: true } },
+      address: true,
+      items: { include: { product: { select: { title: true } } } },
+    },
+  });
+  return NextResponse.json(orders);
 }
 
 export async function PATCH(req: Request) {
@@ -34,24 +28,14 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  try {
-    const { orderId, status } = await req.json();
-    const allowed = ["OUT_FOR_DELIVERY", "DELIVERED"];
-    if (!orderId || !allowed.includes(status)) {
-      return NextResponse.json(
-        { error: "Invalid orderId or status" },
-        { status: 400 }
-      );
-    }
-
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: { status },
-    });
-
-    return NextResponse.json(updated);
-  } catch (error) {
-    console.error("PATCH /api/delivery/orders error:", error);
-    return NextResponse.json({ error: "Failed to update order status" }, { status: 500 });
+  const { orderId, status } = await req.json();
+  if (!orderId || !ALLOWED_STATUSES.includes(status)) {
+    return NextResponse.json({ error: "Invalid orderId or status" }, { status: 400 });
   }
+
+  const updated = await prisma.order.update({
+    where: { id: orderId },
+    data: { status },
+  });
+  return NextResponse.json(updated);
 }

@@ -1,93 +1,71 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, KeyRound, Lock, ShieldCheck, Smartphone, Truck, User } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, KeyRound, LogIn, UserPlus } from "lucide-react";
 
-export default function UnifiedLoginPage() {
+export default function AuthPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"otp" | "password">("otp");
-
-  // OTP states
-  const [identifier, setIdentifier] = useState("");
-  const [otp, setOtp] = useState("");
-  const [name, setName] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-  const [devOtp, setDevOtp] = useState<string | null>(null);
-
-  // Password states (Admin / Delivery / Email users)
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [resetUrl, setResetUrl] = useState<string | null>(null);
 
-  const redirectByRole = (role?: string) => {
-    if (role === "ADMIN") window.location.href = "/admin";
-    else if (role === "DELIVERY") window.location.href = "/delivery";
-    else window.location.href = "/orders";
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    role: "CUSTOMER",
+  });
+
+  const redirectByRole = (role: string) => {
+    if (role === "DELIVERY") router.push("/delivery");
+    else if (role === "ADMIN") router.push("/admin");
+    else router.push("/account");
   };
 
-  const handleSendOtp = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
+    setLoading(true);
+    setErr(null);
     setMsg(null);
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/otp/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not send OTP");
-      setOtpSent(true);
-      setMsg(data.message);
-      if (data.devOtp) setDevOtp(data.devOtp);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to send OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setResetUrl(null);
 
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
     try {
-      const res = await fetch("/api/auth/otp/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ identifier, otp, name }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Invalid OTP");
-      redirectByRole(data.user?.role);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "OTP verification failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Invalid email or password.");
-      redirectByRole(data.user?.role);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      if (mode === "login") {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email, password: form.password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Login failed");
+        redirectByRole(data.user.role);
+      } else if (mode === "signup") {
+        const res = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(form),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Signup failed");
+        redirectByRole(data.user.role);
+      } else {
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not generate reset link");
+        setMsg(data.message);
+        setResetUrl(data.resetUrl);
+      }
+    } catch (error: unknown) {
+      setErr(error instanceof Error ? error.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -95,161 +73,121 @@ export default function UnifiedLoginPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="bg-white border border-gray-200 rounded-xl p-8 max-w-md w-full shadow-sm">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-pink-600 mb-5"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Store
-        </Link>
-
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center">
-            {tab === "otp" ? <Smartphone className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-gray-900">Klyra Login</h1>
-            <p className="text-xs text-gray-500">
-              {tab === "otp" ? "Instant OTP Login & Sign Up" : "Admin & Delivery Staff Portal"}
-            </p>
-          </div>
+      <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+        <div className="flex items-center justify-between mb-5">
+          <Link href="/" className="text-gray-500 hover:text-pink-600">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h1 className="text-xl font-bold text-gray-900">
+            Klyra <span className="text-pink-600">Account</span>
+          </h1>
+          <div className="w-5" />
         </div>
 
-        {/* Mode Toggle */}
-        <div className="grid grid-cols-2 bg-gray-100 p-1 rounded-lg mb-5 text-sm font-semibold">
+        {/* Mode Tabs */}
+        <div className="grid grid-cols-3 gap-1 bg-gray-100 p-1 rounded-lg mb-5 text-xs font-semibold">
           <button
             type="button"
-            onClick={() => { setTab("otp"); setError(null); }}
-            className={`py-2 rounded-md transition flex items-center justify-center gap-1.5 ${
-              tab === "otp" ? "bg-white text-pink-600 shadow-sm" : "text-gray-600"
-            }`}
+            onClick={() => { setMode("login"); setErr(null); setMsg(null); setResetUrl(null); }}
+            className={`py-2 rounded-md flex items-center justify-center gap-1 ${mode === "login" ? "bg-white text-pink-600 shadow-sm" : "text-gray-600"}`}
           >
-            <Smartphone className="w-3.5 h-3.5" />
-            OTP Login
+            <LogIn className="w-3.5 h-3.5" /> Login
           </button>
           <button
             type="button"
-            onClick={() => { setTab("password"); setError(null); }}
-            className={`py-2 rounded-md transition flex items-center justify-center gap-1.5 ${
-              tab === "password" ? "bg-white text-pink-600 shadow-sm" : "text-gray-600"
-            }`}
+            onClick={() => { setMode("signup"); setErr(null); setMsg(null); setResetUrl(null); }}
+            className={`py-2 rounded-md flex items-center justify-center gap-1 ${mode === "signup" ? "bg-white text-pink-600 shadow-sm" : "text-gray-600"}`}
           >
-            <KeyRound className="w-3.5 h-3.5" />
-            Staff Login
+            <UserPlus className="w-3.5 h-3.5" /> Sign Up
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode("forgot"); setErr(null); setMsg(null); setResetUrl(null); }}
+            className={`py-2 rounded-md flex items-center justify-center gap-1 ${mode === "forgot" ? "bg-white text-pink-600 shadow-sm" : "text-gray-600"}`}
+          >
+            <KeyRound className="w-3.5 h-3.5" /> Reset
           </button>
         </div>
 
-        {tab === "otp" ? (
-          !otpSent ? (
-            <form onSubmit={handleSendOtp} className="space-y-3.5 text-sm">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Mobile Number or Email *
-                </label>
-                <input
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g. 9876543210 ya you@email.com"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2.5 outline-none focus:border-pink-600"
-                />
-              </div>
-              {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-pink-600 hover:bg-pink-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-md shadow-sm"
-              >
-                {loading ? "Sending OTP..." : "Get OTP"}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-3.5 text-sm">
-              {msg && <p className="text-xs text-green-700 font-medium">{msg}</p>}
-              {devOtp && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-md p-2.5 text-xs">
-                  <strong>Dev Mode OTP:</strong> <span className="font-mono font-bold text-sm">{devOtp}</span>
-                </div>
-              )}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Enter 6-Digit OTP *
-                </label>
-                <input
-                  required
-                  maxLength={6}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-                  placeholder="••••••"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2.5 text-center tracking-[0.4em] font-bold text-lg outline-none focus:border-pink-600"
-                />
-              </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          {mode === "signup" && (
+            <>
               <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your Name (optional for new account)"
-                className="w-full border border-gray-300 rounded-md px-3 py-2.5 outline-none focus:border-pink-600"
+                required
+                placeholder="Full Name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full border rounded-md px-3 py-2.5 text-sm"
               />
-              {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-pink-600 hover:bg-pink-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-md shadow-sm"
+              <input
+                placeholder="Mobile Number (optional)"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="w-full border rounded-md px-3 py-2.5 text-sm"
+              />
+              <select
+                value={form.role}
+                onChange={(e) => setForm({ ...form, role: e.target.value })}
+                className="w-full border rounded-md px-3 py-2.5 text-sm bg-white"
               >
-                {loading ? "Verifying..." : "Verify & Continue"}
-              </button>
-              <button
-                type="button"
-                onClick={() => { setOtpSent(false); setOtp(""); setDevOtp(null); setError(null); }}
-                className="w-full text-xs text-gray-500 hover:text-pink-600 font-medium"
-              >
-                Change Number / Resend OTP
-              </button>
-            </form>
-          )
-        ) : (
-          <form onSubmit={handlePasswordLogin} className="space-y-3.5 text-sm">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Staff Email (admin@Klyra.com)"
-              className="w-full border border-gray-300 rounded-md px-3 py-2.5 outline-none focus:border-pink-600"
-            />
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
-              className="w-full border border-gray-300 rounded-md px-3 py-2.5 outline-none focus:border-pink-600"
-            />
-            {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-gray-900 hover:bg-gray-800 disabled:opacity-60 text-white font-semibold py-2.5 rounded-md shadow-sm"
-            >
-              {loading ? "Signing in..." : "Login to Dashboard"}
-            </button>
-          </form>
-        )}
+                <option value="CUSTOMER">Customer Account</option>
+                <option value="DELIVERY">Delivery Partner Account</option>
+              </select>
+            </>
+          )}
 
-        <div className="mt-6 pt-4 border-t grid grid-cols-3 gap-2 text-center text-[11px] text-gray-500">
-          <div className="flex flex-col items-center gap-1">
-            <User className="w-4 h-4 text-pink-600" />
-            <span>Customer</span>
-          </div>
-          <div className="flex flex-col items-center gap-1">
-            <ShieldCheck className="w-4 h-4 text-indigo-600" />
-            <span>Admin</span>
-          </div>
-          <div className="flex flex-col items-center gap-1">
-            <Truck className="w-4 h-4 text-green-600" />
-            <span>Delivery</span>
-          </div>
+          <input
+            required
+            type="email"
+            placeholder="Email Address"
+            value={form.email}
+            onChange={(e) => setForm({ ...form, email: e.target.value })}
+            className="w-full border rounded-md px-3 py-2.5 text-sm"
+          />
+
+          {mode !== "forgot" && (
+            <input
+              required
+              type="password"
+              placeholder={mode === "signup" ? "Create Password (min 6 chars)" : "Password"}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="w-full border rounded-md px-3 py-2.5 text-sm"
+            />
+          )}
+
+          {err && <p className="text-xs text-red-600 bg-red-50 border border-red-100 rounded p-2">{err}</p>}
+          {msg && <p className="text-xs text-green-700 bg-green-50 border border-green-100 rounded p-2">{msg}</p>}
+
+          {resetUrl && (
+            <Link
+              href={resetUrl}
+              className="block text-center bg-gray-900 hover:bg-black text-white font-semibold py-2.5 rounded-md text-sm"
+            >
+              Reset Password Now
+            </Link>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-pink-600 hover:bg-pink-700 disabled:opacity-60 text-white font-semibold py-2.5 rounded-md text-sm"
+          >
+            {loading
+              ? "Please wait..."
+              : mode === "login"
+                ? "LOGIN"
+                : mode === "signup"
+                  ? "CREATE ACCOUNT"
+                  : "GET RESET LINK"}
+          </button>
+        </form>
+
+        <div className="mt-5 pt-4 border-t text-center text-xs text-gray-500">
+          Admin ho?{" "}
+          <Link href="/admin/login" className="text-pink-600 font-semibold hover:underline">
+            Admin Login
+          </Link>
         </div>
       </div>
     </div>
