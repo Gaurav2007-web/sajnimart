@@ -1,3 +1,4 @@
+import { useWishlist } from "@/components/WishlistContext";
 "use client";
 
 import { useState } from "react";
@@ -70,7 +71,8 @@ export default function ProductDetailsClient({ product }: { product: ProductData
   );
   const [pincode, setPincode] = useState("");
   const [deliveryMsg, setDeliveryMsg] = useState<string | null>(null);
-  const [wishlisted, setWishlisted] = useState(false);
+  const { toggleWishlist, isWishlisted } = useWishlist();
+  const wishlisted = isWishlisted(product.id);
   const [added, setAdded] = useState(false);
   const [showSizeChart, setShowSizeChart] = useState(false);
 
@@ -171,7 +173,16 @@ export default function ProductDetailsClient({ product }: { product: ProductData
                 className="w-full h-[460px] object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <button
-                onClick={() => setWishlisted(!wishlisted)}
+                onClick={() =>
+                  toggleWishlist({
+                    id: product.id,
+                    title: product.title,
+                    slug: product.slug,
+                    image: product.images?.[0] || "",
+                    sellingPrice: product.sellingPrice,
+                    mrp: product.mrp,
+                  })
+                }
                 className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-md"
                 aria-label="Add to wishlist"
               >
