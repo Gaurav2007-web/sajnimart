@@ -65,6 +65,12 @@ export default function CheckoutPage() {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || "Order failed");
     setOrderNumber(data.orderNumber);
+      try {
+        localStorage.setItem("klyra_last_phone", customer.phone);
+        const prev = JSON.parse(localStorage.getItem("klyra_recent_orders") || "[]");
+        const updated = [data.orderNumber, ...prev.filter((id: string) => id !== data.orderNumber)].slice(0, 10);
+        localStorage.setItem("klyra_recent_orders", JSON.stringify(updated));
+      } catch {}
     clearCart();
   };
 
@@ -154,7 +160,7 @@ export default function CheckoutPage() {
           </div>
           <div className="flex flex-col gap-2 mt-6">
             <Link
-              href="/orders"
+              href={`/orders?order=${orderNumber}`}
               className="w-full bg-gray-900 hover:bg-gray-800 text-white font-semibold py-2.5 rounded-md text-sm"
             >
               Track Order
