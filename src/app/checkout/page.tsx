@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, MapPin, Tag, ShieldCheck, Truck, CreditCard } from "lucide-react";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/components/CartContext";
 
 type SavedAddress = {
   id: string;
