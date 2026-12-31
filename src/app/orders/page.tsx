@@ -57,15 +57,14 @@ export default function CustomerOrdersPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!query.trim()) return;
+  const fetchOrders = async (searchText: string) => {
+    if (!searchText.trim()) return;
     setLoading(true);
     setError(null);
     setSearched(true);
 
     try {
-      const res = await fetch(`/api/orders/track?q=${encodeURIComponent(query.trim())}`);
+      const res = await fetch(`/api/orders/track?q=${encodeURIComponent(searchText.trim())}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not fetch orders");
       setOrders(Array.isArray(data) ? data : []);
@@ -75,6 +74,24 @@ export default function CustomerOrdersPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlOrder = params.get("order");
+      const savedPhone = localStorage.getItem("klyra_last_phone");
+      const autoQuery = urlOrder || savedPhone;
+      if (autoQuery) {
+        setQuery(autoQuery);
+        fetchOrders(autoQuery);
+      }
+    } catch {}
+  }, []);
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchOrders(query);
   };
 
   return (
@@ -115,7 +132,11 @@ export default function CustomerOrdersPage() {
         </form>
 
         {/* Results */}
-        {searched && !loading && orders.length === 0 ? (
+        {loading ? (
+          <div className="bg-white border border-gray-200 rounded-lg p-10 text-center text-sm text-gray-500">
+            Orders load ho rahe hain...
+          </div>
+        ) : searched && orders.length === 0 ? (
           <div className="bg-white border border-gray-200 rounded-lg p-10 text-center">
             <Package className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <p className="font-semibold text-gray-800">Koi order nahi mila</p>
