@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
+  Upload,
 } from "lucide-react";
 
 type Order = {
@@ -98,6 +99,46 @@ export default function AdminPage() {
   });
 
   const [variants, setVariants] = useState<VariantRow[]>([]);
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_W = 800;
+          const scale = img.width > MAX_W ? MAX_W / img.width : 1;
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return resolve(String(reader.result));
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.onerror = reject;
+        img.src = String(reader.result);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    const dataUrls = await Promise.all(files.map(compressImageToDataUrl));
+    setUploadedImages((prev) => [...prev, ...dataUrls]);
+    e.target.value = "";
+  };
+
+  const handleVariantImageUpload = async (idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await compressImageToDataUrl(file);
+    updateVariantRow(idx, "imageUrl", dataUrl);
+    e.target.value = "";
+  };
 
   const [couponForm, setCouponForm] = useState({
     code: "",
@@ -170,7 +211,14 @@ export default function AdminPage() {
     const res = await fetch("/api/admin/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, variants }),
+      body: JSON.stringify({
+        ...form,
+        imageUrls: [
+          ...uploadedImages,
+          ...form.imageUrls.split(/[\n,]+/).map((u) => u.trim()).filter(Boolean),
+        ],
+        variants,
+      }),
     });
     if (res.ok) {
       const created = await res.json();
@@ -185,6 +233,7 @@ export default function AdminPage() {
         brandId: "",
       });
       setVariants([]);
+      setUploadedImages([]);
       showToast("Product with variants added!");
     } else {
       const data = await res.json();
@@ -407,13 +456,40 @@ export default function AdminPage() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">
-                  Product Images (ek line mein 1 URL ya comma se separate karein)
+              <div className="space-y-2">
+                <label className="block text-xs font-semibold text-gray-700">
+                  Product Images (Gallery se direct upload karein ya URL daalein)
                 </label>
+                <label className="flex items-center justify-center gap-2 border-2 border-dashed border-pink-300 bg-pink-50/50 hover:bg-pink-50 text-pink-700 font-semibold text-xs py-3 rounded-md cursor-pointer transition">
+                  <Upload className="w-4 h-4" />
+                  Gallery / PC se Photos Choose Karein (Multiple)
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handleGalleryUpload}
+                    className="hidden"
+                  />
+                </label>
+                {uploadedImages.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {uploadedImages.map((src, i) => (
+                      <div key={i} className="relative w-14 h-14 border rounded overflow-hidden">
+                        <img src={src} alt="" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setUploadedImages((prev) => prev.filter((_, idx) => idx !== i))}
+                          className="absolute top-0 right-0 bg-red-600 text-white text-[10px] px-1 leading-tight"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <textarea
-                  rows={3}
-                  placeholder="https://...img1.jpg&#10;https://...img2.jpg"
+                  rows={2}
+                  placeholder="Ya URL paste karein (ek line mein 1 URL — optional)"
                   value={form.imageUrls}
                   onChange={(e) => setForm({ ...form, imageUrls: e.target.value })}
                   className="w-full border rounded-md px-3 py-2 text-xs"
@@ -457,7 +533,11 @@ export default function AdminPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <input type="color" value={v.colorHex} onChange={(e) => updateVariantRow(idx, "colorHex", e.target.value)} className="w-8 h-7 border rounded bg-white cursor-pointer" title="Color Hex" />
-                      <input placeholder="Variant Photo URL (optional)" value={v.imageUrl} onChange={(e) => updateVariantRow(idx, "imageUrl", e.target.value)} className="flex-1 border rounded px-2 py-1 text-xs bg-white" />
+                      <input placeholder="Variant Photo URL" value={v.imageUrl.startsWith("data:") ? "Uploaded from gallery ✓" : v.imageUrl} onChange={(e) => updateVariantRow(idx, "imageUrl", e.target.value)} className="flex-1 border rounded px-2 py-1 text-xs bg-white" />
+                      <label className="text-[11px] font-semibold text-pink-600 border border-pink-200 bg-white px-2 py-1 rounded cursor-pointer hover:bg-pink-50 whitespace-nowrap">
+                        Upload
+                        <input type="file" accept="image/*" onChange={(e) => handleVariantImageUpload(idx, e)} className="hidden" />
+                      </label>
                     </div>
                   </div>
                 ))}
