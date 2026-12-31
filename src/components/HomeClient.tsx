@@ -38,6 +38,37 @@ export default function HomeClient({
   const [minRating, setMinRating] = useState<number>(0);
   const [sortBy, setSortBy] = useState<string>("featured");
   const [authUser, setAuthUser] = useState<{ name: string; role: string } | null>(null);
+  const [saleMode, setSaleMode] = useState<"bye2026" | "newyear2027">("bye2026");
+  const [timeLeft, setTimeLeft] = useState("");
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  useEffect(() => {
+    const newYearTs = new Date("2027-01-01T00:00:00+05:30").getTime();
+    const updateTimer = () => {
+      const now = Date.now();
+      if (now < newYearTs) {
+        setSaleMode("bye2026");
+        const diff = newYearTs - now;
+        const h = Math.floor(diff / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        setTimeLeft(`${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`);
+      } else {
+        setSaleMode("newyear2027");
+        setTimeLeft("LIVE NOW");
+      }
+    };
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const activeCoupon = saleMode === "bye2026" ? "BYE2026" : "NEWYEAR27";
+  const handleCopyCoupon = () => {
+    navigator.clipboard?.writeText(activeCoupon);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 1800);
+  };
 
   useEffect(() => {
     fetch("/api/auth/me")
